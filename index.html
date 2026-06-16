@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TopRanking — O Portal dos Maiores Rankings Mundiais</title>
+
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #121316 0%, #1a1c23 100%);
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --card-hover-bg: rgba(255, 255, 255, 0.07);
+      --accent-color: #ff3b30;
+      --text-main: #f5f5f7;
+      --text-muted: #8e8e93;
+      --text-paragraph: #e5e5ea;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      letter-spacing: -0.01em;
+      scroll-behavior: smooth;
+    }
+
+    header {
+      padding: 30px 20px;
+      text-align: center;
+      background: rgba(18, 19, 22, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--card-border);
+    }
+    
+    header h1 {
+      margin: 0; font-size: 28px; font-weight: 800; cursor: pointer; display: inline-block;
+    }
+    header h1 span {
+      background: linear-gradient(90deg, #ff3b30, #ff9500);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .container { max-width: 850px; width: 100%; margin: 0 auto; padding: 40px 20px; box-sizing: border-box; flex: 1; }
+
+    .search-container { margin-bottom: 40px; }
+    .search-box {
+      width: 100%; padding: 18px 25px; font-size: 16px; border: 1px solid var(--card-border);
+      border-radius: 16px; background: rgba(255, 255, 255, 0.02); color: var(--text-main);
+      outline: none; box-sizing: border-box; transition: all 0.3s;
+    }
+    .search-box:focus { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.05); }
+
+    .section-title { font-size: 13px; font-weight: 700; margin-bottom: 25px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    .ad {
+      background: rgba(255, 255, 255, 0.01); padding: 15px; margin: 30px 0; text-align: center;
+      border-radius: 12px; color: #48484a; font-size: 11px; text-transform: uppercase; border: 1px dashed rgba(255, 255, 255, 0.05);
+    }
+
+    .card {
+      background: var(--card-bg); border: 1px solid var(--card-border); padding: 30px; margin-bottom: 20px;
+      border-radius: 20px; cursor: pointer; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card:hover { background: var(--card-hover-bg); border-color: rgba(255, 255, 255, 0.15); transform: translateY(-4px); }
+    .cat { color: var(--accent-color); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+    .title { font-weight: 700; font-size: 22px; line-height: 1.3; margin-bottom: 12px; }
+    .card p { color: var(--text-muted); font-size: 15px; line-height: 1.5; margin: 0; }
+
+    .article-view { display: none; animation: fadeIn 0.5s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .btn-back {
+      background: rgba(255, 255, 255, 0.05); color: var(--text-main); border: 1px solid var(--card-border);
+      padding: 12px 24px; border-radius: 30px; font-weight: 600; font-size: 14px; cursor: pointer; margin-bottom: 35px;
+    }
+    
+    .article-header { border-bottom: 1px solid var(--card-border); padding-bottom: 30px; margin-bottom: 40px; }
+    .article-header h2 { margin: 15px 0 0 0; font-size: 34px; font-weight: 800; line-height: 1.2; }
+
+    /* Layout dos Itens do Top 10 */
+    .item-block {
+      background: rgba(255, 255, 255, 0.01);
+      border-radius: 16px;
+      padding: 25px;
+      margin: 30px 0;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+    .item-rank {
+      font-size: 14px;
+      color: var(--accent-color);
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .article-content h3 { font-size: 22px; font-weight: 700; margin-top: 0; margin-bottom: 15px; color: var(--text-main); }
+    .article-content p { color: var(--text-paragraph); line-height: 1.8; font-size: 16px; margin-bottom: 15px; text-align: justify; }
+
+    footer { text-align: center; padding: 40px 20px; color: #48484a; font-size: 13px; border-top: 1px solid var(--card-border); margin-top: auto; }
+  </style>
+</head>
+<body>
+
+<header onclick="showHome()">
+  <h1>Top<span>Ranking</span></h1>
+</header>
+
+<div class="container">
+
+  <div id="home-view">
+    <div class="search-container">
+      <input type="text" id="searchBar" class="search-box" placeholder="Pesquise por equipas, supercarros, músicas ou artistas..." onkeyup="filterArticles()">
+    </div>
+    <div class="ad">Espaço Publicitário Regulado — AdSense</div>
+    <div class="section-title" id="list-title">Rankings em Destaque</div>
+    <div id="articles-list"></div>
+  </div>
+
+  <div id="article-view" class="article-view">
+    <button class="btn-back" onclick="showHome()">← Voltar aos Rankings</button>
+    <div class="article-header">
+      <div class="cat" id="art-cat"></div>
+      <h2 id="art-title"></h2>
+    </div>
+    <div class="article-content" id="art-content"></div>
+    <div class="ad">Fim do Artigo — Publicidade Recomendada</div>
+  </div>
+
+</div>
+
+<footer>
+  &copy; 2026 TopRanking — Todos os direitos de autor reservados.
+</footer>
+
+<script>
+  const articles = [
+    {
+      id: 1,
+      category: "futebol",
+      title: "Top 10 Golos Mais Icónicos da História da Champions League",
+      desc: "Uma análise tática, técnica e emocional dos dez lances lendários que pararam o planeta e definiram a história da maior competição europeia de clubes.",
+      content: `
+        <div class="item-block">
+          <div class="item-rank">Posição #01</div>
+          <h3>Cristiano Ronaldo (Real Madrid vs Juventus — 2018)</h3>
+          <p>Nas meias-finais de 2018, em Turim, Cristiano Ronaldo desafiou a gravidade ao converter uma bicicleta que se tornou o maior ícone plástico do futebol moderno. O cruzamento de Carvajal exigiu que o avançado fizesse um ajuste corporal milimétrico no ar. O impacto com a bola ocorreu a uns colossais 2,38 metros de altura, deixando o lendário Buffon completamente estático. O golo foi tão perfeito que os próprios adeptos italianos se levantaram para aplaudir de pé, um momento único de desportivismo puro que correu o mundo.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #02</div>
+          <h3>Zinedine Zidane (Real Madrid vs Bayer Leverkusen — 2002)</h3>
+          <p>Na grande final de Glasgow em 2002, Zinedine Zidane assinou aquela que é considerada a finalização técnica mais difícil e elegante de sempre. Após um cruzamento absurdamente alto e em balão vindo de Roberto Carlos, o craque francês fixou os olhos na bola, equilibrou o corpo de forma magistrosa e, sem a deixar tocar no solo, desferiu um remate de primeira com o pé esquerdo diretamente para o ângulo superior. Foi o golo que garantiu o título europeu e imortalizou a sua classe.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #03</div>
+          <h3>Lionel Messi (Barcelona vs Real Madrid — 2011)</h3>
+          <p>Em pleno Santiago Bernabéu, numa meia-final fervilhante, Lionel Messi provou por que é um dos maiores génios do drible vertical. Após tabelar com Busquets a meio-campo, o astro argentino ativou uma aceleração imparável. Com toques milimétricos na bola e mantendo-a colada ao pé esquerdo, deixou quatro defesas do Real Madrid pelo caminho e, na saída de Casillas, deu um toque subtil de pé direito para selar uma das jogadas individuais mais estonteantes do desporto.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #04</div>
+          <h3>Gareth Bale (Real Madrid vs Liverpool — 2018)</h3>
+          <p>Apenas escassos minutos depois de saltar do banco de suplentes na final de Kiev, Gareth Bale resolveu o jogo com um momento de pura magia. Marcelo cruzou da esquerda e o galês, posicionado na linha da grande área e de costas para a baliza, executou uma bicicleta acrobática de força e precisão brutas. A bola entrou disparada junto à trave, deixando Karius sem qualquer hipótese de defesa num golo monumental.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #05</div>
+          <h3>Ronaldinho Gaúcho (Barcelona vs Chelsea — 2005)</h3>
+          <p>Em Stamford Bridge, rodeado por uma muralha defensiva montada por José Mourinho, Ronaldinho parou o tempo. À entrada da grande área, o craque brasileiro começou a sambar sem sair do lugar, enganando os defesas com o balanço do corpo. Sem dar qualquer pista ou tomar balanço, desferiu um remate de biqueiro seco e genial que entrou rente ao poste de Petr Cech, deixando toda a defesa do Chelsea petrificada.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #06</div>
+          <h3>Dejan Stankovic (Inter de Milão vs Schalke 04 — 2011)</h3>
+          <p>Logo no primeiro minuto de jogo, o guarda-redes Manuel Neuer saiu da sua área para afastar uma bola de cabeça. A bola viajou até à linha do meio-campo, onde Dejan Stankovic, com uma visão de jogo apuradíssima, desferiu um remate de primeira, de vólei, sem deixar a bola cair. A trajetória foi cirúrgica, cruzando os céus de San Siro até entrar na baliza deserta num dos golos de chapéu mais longos e difíceis da Champions.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #07</div>
+          <h3>Dejan Savicevic (AC Milan vs Barcelona — 1994)</h3>
+          <p>Na histórica final de Atenas, onde o AC Milan cilindrou o 'Dream Team' de Johan Cruyff por 4-0, Savicevic assinou uma pintura. Aproveitando uma falha defensiva na ala direita, o jogador da antiga Jugoslávia viu o guarda-redes Zubizarreta ligeiramente adiantado. Com uma classe soberba, desferiu um chapéu em arco perfeito, com o pé esquerdo, colado à linha lateral, desenhando uma curva perfeita no ar.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #08</div>
+          <h3>Mario Mandzukic (Juventus vs Real Madrid — 2017)</h3>
+          <p>Embora a Juventus tenha perdido essa final, Mandzukic garantiu que o seu nome ficasse na história. Após uma jogada em que a bola viajou pelo ar entre vários jogadores sem tocar no chão (passando por Alex Sandro e Higuaín), o avançado croata dominou no peito e, mesmo de costas e pressionado, desferiu um pontapé acrobático em arco que encobriu Keylor Navas numa finalização espetacular.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #09</div>
+          <h3>Arjen Robben (Bayern Munique vs Manchester United — 2010)</h3>
+          <p>Nas quartas-de-final em Old Trafford, o Bayern estava prestes a ser eliminado. Num pontapé de canto estudado, Franck Ribéry cruzou a bola de forma tensa e muito alta diretamente para a entrada da área. Sem marcação, Arjen Robben preparou o seu icónico pé esquerdo e desferiu um vólei rasteiro e violento que passou por entre uma floresta de pernas até entrar no canto da baliza de Van der Sar.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #10</div>
+          <h3>Aaron Ramsey (Arsenal vs Galatasaray — 2014)</h3>
+          <p>Num jogo da fase de grupos na Turquia, após o alívio de um canto pela defesa do Galatasaray, a bola sobrou viva a cerca de 30 metros da baliza. Aaron Ramsey, com uma confiança inabalável, bateu na bola de primeira com o seu pé esquerdo. O remate saiu com um efeito e uma potência inacreditáveis, entrando direto na gaveta da baliza adversária num daqueles golos que parecem impossíveis de repetir.</p>
+        </div>
+      `
+    },
+    {
+      id: 2,
+      category: "carros",
+      title: "Top 10 Carros Mais Rápidos do Mundo e as suas Velocidades Máximas",
+      desc: "Uma viagem detalhada pela engenharia aeroespacial, potências absurdas e os limites da física alcançados pelos automóveis mais velozes de produção no planeta.",
+      content: `
+        <div class="item-block">
+          <div class="item-rank">Posição #01</div>
+          <h3>Bugatti Bolide (500 km/h+ Teorizados)</h3>
+          <p>O Bolide representa a libertação total da Bugatti de qualquer norma de estrada. Feito exclusivamente para as pistas, este monstro utiliza o bloco W16 quad-turbo de 8.0 litros levado ao limite extremo de 1850 cavalos de potência. Pesando apenas 1240 kg graças ao uso massivo de carbono e titânio aeroespacial, ele corta o vento com uma aerodinâmica ativa que altera a forma das entradas de ar a alta velocidade, permitindo-lhe ultrapassar a mítica barreira dos 500 km/h.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #02</div>
+          <h3>Koenigsegg Jesko Absolut (498 km/h)</h3>
+          <p>Christian von Koenigsegg desenhou o Jesko Absolut com uma única premissa: ser o carro de estrada mais rápido que a marca alguma vez construirá na sua história. Com um coeficiente de arrasto aerodinâmico absurdamente baixo de 0.278 Cd, os engenheiros suecos removeram as asas de alta pressão e focaram-se na estabilidade em linha reta. O motor V8 biturbo gera 1600 cavalos com combustível E85, geridos por uma caixa de 9 velocidades ultra-rápida.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #03</div>
+          <h3>Hennessey Venom F5 (472 km/h+)</h3>
+          <p>Construído no Texas com uma filosofia purista de força bruta americana, o Venom F5 assenta num chassis de carbono ultra-leve acoplado a um motor V8 biturbo de 6.6 litros apelidado de 'Fury'. Debitando 1817 cavalos de potência exclusivamente para as rodas traseiras, este hipercarro foi feito para acelerações balísticas sem a ajuda de sistemas complexos de tração integral, dependendo puramente da aderência extrema dos seus pneus Michelin especiais.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #04</div>
+          <h3>SSC Tuatara (455 km/h)</h3>
+          <p>Inspirado no design dos caças de combate norte-americanos, o SSC Tuatara alcançou uma velocidade média oficial de 455 km/h numa estrada fechada no Nevada. O seu motor V8 de 5.9 litros com dupla sobrealimentação gera até 1750 cavalos. A carroçaria em fibra de carbono possui uma flexibilidade calculada para manter o automóvel colado ao asfalto quando as forças físicas tentam levantar o veículo do chão a alta velocidade.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #05</div>
+          <h3>Bugatti Chiron Super Sport 300+ (490 km/h Registados)</h3>
+          <p>A Bugatti fez história em Ehra-Lessien ao quebrar as 300 milhas por hora com esta versão especial do Chiron. Embora a versão de produção venha eletronicamente limitada a 440 km/h por questões de segurança dos pneus, o modelo provou que a estabilidade de luxo a quase 500 km/h é possível. Conta com uma traseira alongada em 'Longtail' e saídas de escape modificadas para criar um fluxo de ar limpo.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #06</div>
+          <h3>Koenigsegg Agera RS (447 km/h)</h3>
+          <p>Este modelo detém um lugar especial na história por ter conquistado o recorde mundial numa estrada pública em pleno deserto, aberto ao tráfego geral. Com 1360 cavalos extraídos do seu motor V8, o Agera RS provou a robustez da engenharia sueca em condições reais de vento lateral e imperfeições no asfalto, demonstrando ser um verdadeiro titã mecânico de estabilidade.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #07</div>
+          <h3>Hennessey Venom GT (435 km/h)</h3>
+          <p>O antecessor do F5 misturava um chassis altamente modificado da Lotus com um bloco V8 americano profundamente alterado. Em 2014, na pista de aterragem do Centro Espacial Kennedy da NASA, este monstro mecânico atingiu os 435 km/h, surpreendendo os gigantes europeus e cimentando o nome da Hennessey como uma força imparável no mundo das altas velocidades.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #08</div>
+          <h3>Bugatti Veyron Super Sport (431 km/h)</h3>
+          <p>O carro que começou a guerra moderna da velocidade máxima nos anos 2010. Com 1200 cavalos de potência e tração às quatro rodas, o Veyron Super Sport foi uma obra-prima de engenharia do Grupo Volkswagen para provar que era possível construir um motor que não derretesse e mantivesse o conforto de um Bentley a velocidades superiores a 400 km/h.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #09</div>
+          <h3>McLaren Speedtail (403 km/h)</h3>
+          <p>O Speedtail foca-se na eficiência aerodinâmica fluida e no luxo futurista. Com uma posição de condução central inspirada no lendário McLaren F1, este hipercarro híbrido de 1070 cavalos usa a eletricidade para empurrar as suas linhas elegantes e alongadas até aos 403 km/h, eliminando os espelhos retrovisores tradicionais substituindo-os por câmaras retráteis.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #10</div>
+          <h3>Rimac Nevera (412 km/h)</h3>
+          <p>O rei indiscutível dos hipercarros elétricos. Equipado com quatro motores independentes, um para cada roda, o Nevera debita 1914 cavalos instantâneos. Além de bater todos os recordes mundiais de aceleração de 0 a 100 km/h em menos de dois segundos, provou que os veículos a bateria conseguem quebrar as barreiras físicas de velocidade máxima atingindo os 412 km/h.</p>
+        </div>
+      `
+    },
+    {
+      id: 3,
+      category: "música",
+      title: "Top 10 Artistas Mais Ouvidos e os Seus Maiores Fenómenos",
+      desc: "Análise profunda das métricas do Spotify, o impacto cultural e as estratégias de marketing que colocaram estes artistas no topo do mundo digital.",
+      content: `
+        <div class="item-block">
+          <div class="item-rank">Posição #01</div>
+          <h3>The Weeknd</h3>
+          <p>Abel Tesfaye, conhecido como The Weeknd, decifrou o segredo das playlists modernas. Unindo as batidas marcantes do Synth-pop dos anos 80, harmonias vocais inspiradas em Michael Jackson e letras de cariz melancólico e cinematográfico, o canadiano quebrou todas as barreiras ao tornar-se o primeiro artista a ultrapassar os 110 milhões de ouvintes mensais. O seu mega-hit 'Blinding Lights' é a música mais reproduzida da história da plataforma, provando a intemporalidade do seu som urbano.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #02</div>
+          <h3>Taylor Swift</h3>
+          <p>Taylor Swift comanda um império económico e cultural sem precedentes na indústria musical. Através da estratégia genial de regravar os seus antigos álbuns (as denominadas 'Taylor's Versions') para recuperar o controlo dos seus direitos intelectuais, a cantora norte-americana conseguiu o feito inédito de manter múltiplos discos simultaneamente no Top 10 global, arrastando multidões a estádios com a sua massiva e fiel comunidade de fãs em digressões mundiais.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #03</div>
+          <h3>Bad Bunny</h3>
+          <p>O porto-riquenho Bad Bunny revolucionou a indústria pop mundial ao provar que já não é necessário cantar em inglês para dominar as tabelas mundiais. Liderando as tabelas de streaming durante vários anos consecutivos, o artista misturou as batidas clássicas do Reggaeton e do Trap latino com narrativas de inclusão e crítica social, estabelecendo-se como uma força maior do mercado de entretenimento atual.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #04</div>
+          <h3>Drake</h3>
+          <p>Drake é sinónimo de consistência na era digital. Desde o início das plataformas de streaming, o canadiano encontrou uma forma de se manter relevante adaptando-se a todos os novos géneros urbanos, desde o Rap tradicional ao Dancehall e UK Drill. Lançando álbuns massivos com dezenas de faixas que inundam instantaneamente as tabelas de streaming, ele detém o recorde de artista mais reproduzido em termos acumulados de sempre.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #05</div>
+          <h3>Ed Sheeran</h3>
+          <p>Com uma guitarra acústica e um pedal de loops, Ed Sheeran construiu canções pop universais de sucesso avassalador. O seu estilo assente em baladas românticas acústicas e refrões simples colam-se facilmente na rádio e na mente dos ouvintes, o que se traduziu em marcas históricas com temas como 'Shape of You' e 'Perfect', hinos globais intemporais no Spotify.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #06</div>
+          <h3>Justin Bieber</h3>
+          <p>A transição de fenómeno adolescente para estrela madura do R&B e Pop eletrónico correu na perfeição para Justin Bieber. O artista canadiano mantém uma presença constante nos tops de streaming graças a colaborações estratégicas com DJs mundiais e sucessos virais no TikTok, retendo uma audiência fiel e gigantesca ao longo dos anos.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #07</div>
+          <h3>Dua Lipa</h3>
+          <p>Dua Lipa resgatou a dance-music nostálgica e refinou-a para o público contemporâneo. O álbum 'Future Nostalgia' ressuscitou os arranjos do Nu-Disco e funk dos anos 70 e 80, gerando uma sequência interminável de hits que acumulam milhares de milhões de reproduções, tornando as suas músicas presenças obrigatórias em qualquer rádio ou pista de dança.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #08</div>
+          <h3>Billie Eilish</h3>
+          <p>Quebrando todas as regras tradicionais da pop comercial, Billie Eilish e o seu irmão Finneas conquistaram o mundo a partir de um estúdio caseiro. Com vocais sussurrados, batidas eletrónicas minimalistas de tons sombrios e uma estética visual única, a artista conquistou múltiplos Grammys e milhões de ouvintes que se reveem na sua escrita crua.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #09</div>
+          <h3>Eminem</h3>
+          <p>A lenda viva do hip-hop continua a bater recordes mesmo décadas após o início da sua carreira. Eminem prova que o rap lírico rápido e técnico mantém uma atratividade intemporal, registando números massivos de streaming tanto nos seus álbuns novos como no seu vasto catálogo clássico dos anos 2000, ouvido por novas gerações.</p>
+        </div>
+        <div class="item-block">
+          <div class="item-rank">Posição #10</div>
+          <h3>Rihanna</h3>
+          <p>Mesmo passando longos anos sem lançar um novo álbum de estúdio, focando-se no seu império empresarial de maquilhagem e moda, Rihanna mantém-se firmemente no Top 10 global do Spotify. Este fenómeno prova a imortalidade do seu catálogo de hits mundiais, que continuam a ser descobertos, partilhados e reproduzidos diariamente por todo o mundo.</p>
+        </div>
+      `
+    },
+{
+  id: 4,
+  category: "futebol",
+  title: "Top 10 Estádios Mais Lindos e Imponentes da Europa",
+  desc: "Uma viagem imersiva pelas catedrais do futebol europeu que transcendem o desporto, combinando design vanguardista, engenharia extrema e atmosferas lendárias.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Allianz Arena (Munique, Alemanha)</h3>
+      <p>Inaugurada em 2005 para o Mundial da Alemanha, a casa do Bayern Munique é uma das maiores obras-primas da arquitetura desportiva moderna, desenhada pelos conceituados arquitetos Herzog & de Meuron. O estádio destaca-se mundialmente pela sua fachada exterior única, composta por 2.874 painéis de plástico ETFE em forma de losango, que inflam suavemente e têm a capacidade de mudar completamente de cor. Em dias de jogo, o estádio brilha intensamente em vermelho vivo, criando um efeito visual hipnotizante que pode ser visto a vários quilómetros de distância nas autoestradas da Baviera. No interior, os três anéis de bancadas oferecem uma proximidade ao relvado impressionante, combinando conforto VIP com a mística da mítica bancada 'Südkurve'.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Estádio Santiago Bernabéu (Madrid, Espanha)</h3>
+      <p>O "Novo Bernabéu" concluiu recentemente uma das remodelações de engenharia mais ambiciosas do século XXI, transformando um templo clássico numa arena futurista de classe mundial. A sua nova pele exterior de lamelas de aço inoxidável reflete a luz solar de forma fluida, mas o verdadeiro milagre tecnológico acontece no interior: uma cobertura retrátil que se fecha em apenas 15 minutos e um sistema hipercomplexo de relvado retrátil. O relvado pode ser dividido em seis placas gigantes e guardado numa estufa subterrânea de 30 metros de profundidade (com sistemas de rega, luzes LED e ventilação), permitindo que o estádio acolha concertos e jogos da NFL sem danificar a relva. A atmosfera vertical, potenciada por bancadas assustadoramente íngremes e um novo ecrã de 360 graus, deixa qualquer adversário intimidado.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>San Siro / Giuseppe Meazza (Milão, Itália)</h3>
+      <p>Conhecido como o "Scala do Futebol", San Siro é um monumento brutalista imponente que exala a história pura do Calcio italiano, partilhado pelos rivais AC Milan e Inter de Milão. O que torna este estádio visualmente inesquecível são as suas gigantescas torres cilíndricas de betão armado que se erguem nos cantos, suportando as rampas helicoidais exteriores por onde os adeptos sobem como se estivessem numa fortaleza medieval. O teto retangular com vigas vermelhas expostas, adicionado para o Mundial de 1990, coroa uma estrutura massiva onde o som reverbera de forma ensurdecedora. Entrar em San Siro numa noite de Champions League, sob uma névoa milanesa e com coreografias que cobrem os três anéis de bancadas, é uma experiência quase religiosa para qualquer amante do desporto.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Signal Iduna Park / Westfalenstadion (Dortmund, Alemanha)</h3>
+      <p>O estádio do Borussia Dortmund pode não ter o luxo tecnológico de outras arenas modernas, mas vence qualquer um no quesito imponência e paixão. O seu grande ex-líbris é a famosa 'Südtribüne' (Bancada Sul), carinhosamente apelidada em todo o mundo como a "Muralha Amarela" (Gelbe Wand). Trata-se da maior bancada de lugares em pé de toda a Europa, albergando 25.000 adeptos fanáticos que cantam em uníssono e criam mosaicos humanos e coreografias de proporções colossais. A arquitetura exterior é marcada por gigantescos pilares de suporte amarelos brilhantes que disparam em direção ao céu, sustentando uma estrutura retangular compacta desenhada especificamente para reter o som e esmagar psicologicamente as equipas visitantes.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Tottenham Hotspur Stadium (Londres, Inglaterra)</h3>
+      <p>Construído em cima do antigo White Hart Lane e inaugurado em 2019, o novo estádio do Tottenham elevou a fasquia do que deve ser uma arena multiusos na Premier League. Custou mais de mil milhões de euros e foi projetado pelo atelier Populous. O grande destaque arquitetónico vai para a 'South Stand', uma bancada monumental de anel único com capacidade para 17.500 adeptos, inspirada na Muralha Amarela de Dortmund para criar um autêntico "muro de som" acústico por trás da baliza. O estádio conta ainda com a sua própria micro-cervejaria artesanal no interior e um relvado totalmente divisível e retrátil que esconde uma pista de relva sintética por baixo, desenhada especificamente para acolher jogos oficiais da NFL americana com balneários personalizados.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Estádio da Luz (Lisboa, Portugal)</h3>
+      <p>Desenhado pela prestigiada empresa norte-americana HOK (atualmente Populous) para o Euro 2004, a casa do Benfica é justamente considerada a "Catedral" do futebol português. A grande joia da sua arquitetura é a cobertura em policarbonato suportada por quatro arcos parabólicos monumentais de cor branca, que permitem a entrada maciça de luz solar direta no relvado, criando um jogo de luz e sombras único nas bancadas de cor vermelho-vivo. As bancadas em forma de anfiteatro ondulado dão ao estádio uma sensação de imponência e fluidez visual. Momentos antes do apito inicial, o voo majestoso da águia Vitória sobre o relvado, culminando com a aterragem no símbolo do clube perante 65 mil vozes a cantar o hino, torna a atmosfera deste estádio uma das mais cénicas e belas da Europa.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Camp Nou / Spotify Camp Nou (Barcelona, Espanha)</h3>
+      <p>O Camp Nou sempre foi um colosso impressionante devido à sua escala faraónica de quase 100 mil lugares, mas a sua grande remodelação estrutural em curso veio dar-lhe o toque de modernidade que faltava. O novo design mantém a icónica e enorme estrutura aberta de três anéis verticais que acolhe o famoso lema "Més que un club", mas adiciona agora uma cobertura tecnológica colossal equipada com painéis solares para autossuficiência energética e um anel duplo de ecrãs de 360 graus. A imponência deste estádio não reside apenas no betão, mas na forma como as bancadas sobem de forma quase vertical, fazendo com que os jogadores em campo se sintam no fundo de um autêntico coliseu romano pintado em tons de azul e grená.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Wembley Stadium (Londres, Inglaterra)</h3>
+      <p>O novo Wembley, reconstruído no mesmo local sagrado do antigo estádio de 1923, é o coração espiritual do futebol britânico. A sua silhueta é definida instantaneamente pelo espetacular e icónico Arco de Wembley — uma estrutura de aço com 133 metros de altura e 315 metros de comprimento que atravessa diagonalmente o céu de Londres. Este arco não é apenas estético; ele suporta estruturalmente todo o peso da cobertura norte do estádio, eliminando a necessidade de pilares internos e garantindo que cada um dos 90.000 espectadores tenha uma linha de visão absolutamente perfeita e sem obstruções para o relvado. A subida dos famosos degraus para levantar um troféu em Wembley continua a ser o pináculo do romantismo no futebol mundial.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Estádio do Dragão (Porto, Portugal)</h3>
+      <p>Projetado pelo conceituado arquiteto português Manuel Salgado para o Euro 2004, o Estádio do Dragão destaca-se pela sua elegância geométrica, leveza visual e integração perfeita com a topografia da cidade do Porto. A sua característica arquitetónica mais marcante é a imensa cobertura translúcida, composta por 280 painéis de policarbonato que assentam sobre uma complexa estrutura de aço, assemelhando-se às escamas texturizadas de um dragão deitadas sobre as bancadas. O teto estende-se de forma flutuante até às duas aberturas localizadas nos topos Norte e Sul do estádio, permitindo uma ventilação natural soberba e oferecendo vistas deslumbrantes sobre a encosta da cidade. É um exemplo perfeito de como a arquitetura moderna pode ser simultaneamente funcional, imponente e artisticamente sofisticada.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Stade Vélodrome (Marselha, França)</h3>
+      <p>A casa do Olympique de Marselha passou por uma metamorfose milagrosa para o Euro 2016 que a catapultou para o topo das arenas mais deslumbrantes do continente. O estádio recebeu uma gigantesca e fluida cobertura ondulada de fibra de vidro branca e teflon, que parece uma enorme duna ou uma onda gigante a quebrar sobre a cidade costeira. Esta cobertura foi especificamente desenhada para atuar como uma caixa de ressonância acústica perfeita, amplificando os cânticos dos adeptos locais — conhecidos por serem os mais fervorosos e barulhentos de França. Quando o Vélodrome está cheio e os adeptos acendem os seus mosaicos e pirotecnia, o efeito visual da luz a refletir nas curvas interiores do teto cria um cenário genuinamente intimidador e de cortar o fôlego.</p>
+    </div>
+  `
+}, 
+{
+  id: 5,
+  category: "carros",
+  title: "Top 10 Carros Clássicos Mais Caros Vendidos em Leilão",
+  desc: "Descobre as obras de arte sobre rodas que alcançaram valores astronómicos, onde a raridade extrema, o pedigree das pistas e a história se fundem em autênticas fortunas.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Mercedes-Benz 300 SLR Uhlenhaut Coupé (1956) — 135 Milhões de Euros</h3>
+      <p>Em maio de 2022, o mundo do automobilismo assistiu ao leilão mais caro de todos os tempos, realizado de forma ultra-secreta no próprio Museu da Mercedes-Benz em Estugarda. Foram construídos apenas dois exemplares deste modelo, desenhado pelo engenheiro Rudolf Uhlenhaut como uma versão de estrada do lendário carro de corridas W196R de Fórmula 1. Com as suas icónicas portas "Asas de Gaivota" e um motor de 8 cilindros em linha, este carro era essencialmente um monolugar de Grande Prémio com tejadilho capaz de atingir os 290 km/h nos anos 50. O comprador privado aceitou termos estritos, incluindo a promessa de disponibilizar o carro para exibições públicas ocasionais, tornando esta joia a mais valiosa da história da humanidade.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Ferrari 250 GTO Scaglietti (1962) — 47 Milhões de Euros</h3>
+      <p>O Ferrari 250 GTO é considerado o "Santo Graal" do colecionador automóvel, e este exemplar específico (Chassis 3413GT) bateu recordes absolutos na RM Sotheby's em Monterey. Sendo apenas o terceiro de 36 exemplares fabricados pela marca de Maranello, este carro tem um pedigree de competição irrepreensível: venceu o Campeonato Italiano de GT em 1962 e conquistou a vitória na sua classe na mítica Targa Florio em 1963 e 1964. Equipado com o glorioso motor V12 Colombo de 3.0 litros, o carro nunca sofreu um único acidente nas pistas, mantendo todos os componentes originais e a carroçaria desenhada pela mítica Carrozzeria Scaglietti, o que justifica o seu valor de autêntica obra de arte renascentista.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Ferrari 335 S Spider Scaglietti (1957) — 32 Milhões de Euros</h3>
+      <p>Leiloado em Paris pela prestigiada casa Artcurial, este protótipo de corrida puro representa o auge da velocidade da década de 1950. Este bólide foi conduzido por alguns dos maiores pilotos da história do desporto automóvel, incluindo a lenda britânica Stirling Moss (que venceu o Grande Prémio de Cuba de 1958 ao seu volante) e Wolfgang von Trips na icónica Mille Miglia. Com um motor V12 de 4.1 litros que debita perto de 390 cavalos, este monstro sem tejadilho conseguia ultrapassar a barreira dos 300 km/h numa era em que as pistas eram estradas públicas de terra e pedra, carregando consigo uma aura de perigo, romance e heroísmo mecânico inigualável.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Mercedes-Benz W196R Formula 1 (1954) — 26,5 Milhões de Euros</h3>
+      <p>Este não é apenas um clássico de prestígio, é um pedaço crucial da história da Fórmula 1. Trata-se do monolugar exato com o qual o lendário piloto argentino Juan Manuel Fangio conquistou o seu segundo campeonato mundial em 1954, vencendo os Grandes Prémios da Alemanha e da Suíça. Vendido no festival de Goodwood pela Bonhams, o carro foi preservado num estado "sobrevivente" absolutamente intocado, exibindo ainda os arranhões na pintura, o desgaste no volante de madeira e as marcas de óleo originais deixadas pelas batalhas nas pistas europeias. A sua engenharia introduziu tecnologias revolucionárias para a época, como a injeção direta de combustível e suspensão independente nas quatro rodas.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Ferrari 290 MM Scaglietti (1956) — 25 Milhões de Euros</h3>
+      <p>Desenvolvido especificamente para que Juan Manuel Fangio competisse na corrida italiana Mille Miglia de 1956 (daí a sigla MM), este modelo é uma raridade extrema da qual foram construídas apenas quatro unidades. Fangio correu a solo numa prova de 1.600 quilómetros sob chuva torrencial, terminando na quarta posição da geral num feito heróico. O carro conta com um bloco V12 de 3.5 litros derivado dos motores de Grande Prémio e uma carroçaria musculada sem para-brisas convencional. O facto de ter passado pelas mãos de pilotos lendários como Phil Hill, Peter Collins e Wolfgang von Trips faz com que o seu valor de licitação dispute os patamares mais altos do colecionadorismo mundial.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Ferrari 275 GTB/4*S NART Spider (1967) — 24,5 Milhões de Euros</h3>
+      <p>A sigla NART vem da "North American Racing Team", uma iniciativa de Luigi Chinetti (importador da Ferrari nos EUA) que convenceu Enzo Ferrari a produzir uma versão descapotável ultra-exclusiva do 275 GTB/4 apenas para o mercado americano. Foram fabricados escassos 10 exemplares. Este modelo específico pertencia a uma única família desde novo e tornou-se famoso no cinema ao ser conduzido por Steve McQueen no clássico filme *The Thomas Crown Affair*. A sua combinação de elegância intemporal com a capota recolhida, o motor V12 de quatro árvores de cames à cabeça e a extrema raridade geraram uma guerra de licitações feroz no leilão de Pebble Beach.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Ferrari 275 GTB/C Speciale by Scaglietti (1964) — 23,8 Milhões de Euros</h3>
+      <p>Construído secretamente pelo departamento de competição da Ferrari para homologar o modelo contra os novos Shelby Cobra na categoria de GT, o 'Speciale' é substancialmente diferente de um 275 GTB normal de estrada. A Scaglietti utilizou painéis de alumínio incrivelmente finos (metade da espessura normal) para reduzir o peso ao mínimo absoluto e montou o motor V12 numa posição mais baixa e recuada para melhorar a distribuição de massas. Foram criados apenas três destes carros no mundo. O exemplar leiloado é considerado por muitos especialistas como um design esteticamente superior e mais raro do que o próprio 250 GTO, justificando o preço que rivaliza com jatos privados.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Aston Martin DBR1 (1956) — 20,2 Milhões de Euros</h3>
+      <p>O DBR1 é, sem margem para dúvidas, o carro de corrida britânico mais importante e valioso de todos os tempos. O Chassis número 1, leiloado em Monterey, foi o grande vencedor dos 1000 km de Nürburgring em 1959, pilotado por Stirling Moss e Jack Fairman. O modelo é o equivalente britânico aos bólides de competição da Ferrari, mas destaca-se pelo seu requinte técnico inglês, apresentando um motor de 6 cilindros em linha de funcionamento sedoso e uma carroçaria de alumínio de linhas incrivelmente fluídas e sensuais. Esta venda estabeleceu um recorde absoluto para qualquer veículo de fabrico britânico na história dos leilões internacionais.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Jaguar D-Type (1955) — 19,4 Milhões de Euros</h3>
+      <p>O Jaguar D-Type revolucionou o design automóvel ao introduzir conceitos de aerodinâmica da indústria aeronáutica, destacando-se pela sua icónica e imensa barbatana estabilizadora traseira montada atrás da cabeça do piloto. Este exemplar específico é o carro mais importante da história da Jaguar: foi o grande vencedor das 24 Horas de Le Mans em 1956, competindo pela equipa escocesa Ecurie Ecosse. Pintado na belíssima cor azul-escuro com faixas brancas, o carro preserva o seu motor original XK de 3.4 litros com cabeça de cilindros de alta performance, tendo cruzado a linha de meta em Le Mans após percorrer mais de 4.000 quilómetros a velocidades brutais na reta de Mulsanne.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Alfa Romeo 8C 2900B Lungo Spider (1939) — 17,6 Milhões de Euros</h3>
+      <p>Representando o auge absoluto do luxo, velocidade e opulência do período que antecedeu a Segunda Guerra Mundial, este Alfa Romeo é o automóvel pré-guerra mais caro alguma vez vendido publicamente. Com uma carroçaria encomendada à prestigiada Carrozzeria Touring com o sistema 'Superleggera' (tubos de aço finos revestidos a alumínio), este "Lungo" (versão longa) combina proporções majestosas com uma mecânica avançadíssima para a época: um motor de 8 cilindros em linha com dois compressores volumétricos (Superchargers). Foram produzidos apenas sete exemplares com esta configuração exata de estrada, tornando-o numa raridade intemporal cobiçada pelos maiores museus do mundo.</p>
+    </div>
+  `
+},
+{
+  id: 6,
+  category: "música",
+  title: "Top 10 Maiores Bandas de Rock de Todos os Tempos",
+  desc: "Uma análise profunda das lendas do rock que revolucionaram a cultura jovem, redefiniram a engenharia de som em estúdio e arrastaram multidões em arenas mundiais.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>The Beatles</h3>
+      <p>Nenhuma banda na história da humanidade transformou tanto a cultura popular, a moda e a própria indústria musical como os rapazes de Liverpool. Compostos por John Lennon, Paul McCartney, George Harrison e Ringo Starr, os Beatles evoluíram de um fenómeno pop de massas (a 'Beatlemania') para os arquitetos do rock experimental. Álbuns como *Sgt. Pepper's Lonely Hearts Club Band* e *Revolver* introduziram técnicas revolucionárias de gravação em estúdio, loops de fita, colagens de som e instrumentação oriental. Sendo a banda mais vendida de sempre, o seu legado na escrita de canções e na evolução do rock psicadélico e conceptual permanece inalcançável.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Led Zeppelin</h3>
+      <p>Os Led Zeppelin são os pais fundadores do Hard Rock e do Heavy Metal moderno, combinando a eletricidade do Blues americano com a folk britânica e uma força mística sem precedentes. A química entre os quatro membros era avassaladora: a voz cénica e sobre-humana de Robert Plant, os riffs e a produção genial de Jimmy Page, as linhas de baixo e teclado complexas de John Paul Jones e a bateria demolidora de John Bonham. Com hinos geracionais como 'Stairway to Heaven' e 'Kashmir', a banda redefiniu o conceito de 'Arena Rock' nos anos 70, quebrando recordes de assistência que antes pertenciam aos Beatles e estabelecendo o padrão do virtuosismo técnico.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Queen</h3>
+      <p>Liderados pelo inimitável e carismático Freddie Mercury, os Queen quebraram todas as barreiras de género ao fundir o Rock com a Ópera, o Glam, o Pop e o Vaudeville. A sua abordagem maximalista em estúdio deu origem a composições complexas como 'Bohemian Rhapsody', que desafiou as rádios da época com a sua estrutura sem refrão e múltiplas secções harmónicas. A genialidade da guitarra 'Red Special' de Brian May, o baixo icónico de John Deacon e a bateria precisa de Roger Taylor criaram uma máquina perfeita de estádio. A sua atuação no Live Aid em 1985 é unanimemente considerada a melhor performance de rock ao vivo de sempre.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Pink Floyd</h3>
+      <p>Os Pink Floyd elevaram o Rock Progressivo e Psicadélico ao estatuto de arte conceptual profunda, abordando temas como a loucura, a ganância, o isolamento e a passagem do tempo. O álbum *The Dark Side of the Moon* permaneceu uns impressionantes 15 anos seguidos nas tabelas da Billboard, um feito técnico e comercial absurdo. Sob a liderança criativa e poética de Roger Waters e os solos de guitarra imensamente emotivos e espaciais de David Gilmour, a banda também revolucionou os concertos ao vivo, introduzindo sistemas de som quadrofónico, efeitos visuais com lasers e porcos insufláveis gigantes que transformavam os estádios em experiências sensoriais puras.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>The Rolling Stones</h3>
+      <p>A personificação máxima do espírito rebelde, perigoso e indomável do Rock 'n' Roll. Enquanto os Beatles eram os "bons rapazes", os Stones assumiram o papel de anti-heróis da contracultura. Liderados pela energia magnética e os passos de dança de Mick Jagger e pelos riffs de guitarra crus e eternos de Keith Richards, a banda construiu um catálogo imbatível de clássicos como '(I Can't Get No) Satisfaction' e 'Paint It Black'. São o exemplo máximo de longevidade na história da música, continuando a encher estádios pelo planeta inteiro com performances elétricas que desafiam o próprio envelhecimento biológico.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>AC/DC</h3>
+      <p>Vindos diretamente da Austrália, os AC/DC provaram que a simplicidade, quando executada com uma energia brutal e uma precisão cirúrgica, é uma das forças mais destrutivas da música. Assentes nos riffs de acordes abertos e na energia inesgotável de Angus Young (sempre de uniforme escolar) e na voz rasgada de Brian Johnson (e anteriormente de Bon Scott), a banda criou a banda sonora definitiva do Rock de alta voltagem. O álbum *Back in Black* é o disco de rock mais vendido de todos os tempos, um testemunho do poder universal de canções viscerais que põem estádios inteiros a saltar ao primeiro segundo de guitarra.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>U2</h3>
+      <p>Os U2 souberam como ninguém transformar o pós-punk alternativo dos anos 80 num fenómeno pop-rock de proporções globais e humanitárias. A voz operática e as letras de forte cariz político e espiritual de Bono, combinadas com o som de guitarra inovador e cheio de efeitos de 'delay' de The Edge, criaram uma identidade sónica atmosférica e instantaneamente reconhecível. Álbuns como *The Joshua Tree* e *Achtung Baby* definiram eras. Além disso, as suas digressões massivas (como a 360° Tour) revolucionaram a engenharia de palcos multimédia, estabelecendo novos recordes de bilheteira na história do entretenimento.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Nirvana</h3>
+      <p>Poucas bandas conseguiram mudar o rumo da história da música de forma tão rápida e violenta como os Nirvana no início dos anos 90. Liderados pela genialidade angustiada de Kurt Cobain, o trio de Seattle destruiu a hegemonia do 'Hair Metal' artificial dos anos 80 e colocou o Rock Alternativo e o movimento Grunge no centro da cultura popular mundial. O single 'Smells Like Teen Spirit' tornou-se o hino de uma geração apática, misturando a agressividade do punk com melodias pop cativantes. O impacto cru, visceral e honesto da banda continua a influenciar milhões de jovens até aos dias de hoje.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Black Sabbath</h3>
+      <p>Se as outras bandas flertavam com o peso, os Black Sabbath criaram oficialmente o Heavy Metal. Em pleno coração industrial de Birmingham, o guitarrista Tony Iommi (após perder as pontas dos dedos num acidente de fábrica) afinou a sua guitarra mais grave para facilitar o toque, criando acidentalmente os riffs mais sombrios, pesados e assustadores alguma vez ouvidos. Juntamente com as letras ocultas de Geezer Butler, a bateria Jazz de Bill Ward e as interpretações vocais icónicas e teatrais de Ozzy Osbourne, a banda deu origem a um género musical inteiramente novo, abrindo as portas para todas as vertentes do rock extremo moderno.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Metallica</h3>
+      <p>Os Metallica pegaram na agressividade e velocidade subterrânea do Thrash Metal e transportaram-na com sucesso estrondoso para o topo das tabelas de vendas mundiais. Liderados pela guitarra ritmica implacável de James Hetfield e pela ambição comercial do baterista Lars Ulrich, a banda refinou o seu som agressivo com o lançamento do lendário *Black Album* em 1991. Com clássicos massivos como 'Enter Sandman' e 'Nothing Else Matters', provaram que o metal pesado podia ter ganchos melódicos sem perder o seu poder de destruição, tornando-se uma das raras bandas pesadas capazes de esgotar consecutivamente arenas e estádios em qualquer ponto do planeta.</p>
+    </div>
+  `
+},
+{
+  id: 7,
+  category: "futebol",
+  title: "Top 10 Treinadores com Mais Títulos na História",
+  desc: "Os maiores estrategas do futebol mundial que transformaram clubes em autênticas máquinas de vencer, dominando continentes com táticas revolucionárias.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Sir Alex Ferguson (Escócia) — 49 Títulos</h3>
+      <p>O rei indiscutível do banco de suplentes. Sir Alex Ferguson lidera este ranking histórico com uma marca que dificilmente será batida nas próximas décadas. O seu império começou na Escócia, onde conseguiu o feito quase impossível de quebrar a hegemonia do Celtic e do Rangers ao conquistar 10 títulos com o Aberdeen (incluindo uma Taça das Taças contra o Real Madrid). No entanto, foi no Manchester United que se imortalizou, ao longo de 27 anos consecutivos. Em Old Trafford, reconstruiu a equipa várias vezes, gerindo egos como os de Eric Cantona, David Beckham e Cristiano Ronaldo, conquistando 13 Premier Leagues e duas Champions Leagues, fixando o recorde em 49 troféus oficiais.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Pep Guardiola (Espanha) — 40 Títulos</h3>
+      <p>Pep Guardiola não é apenas um dos treinadores mais titulados de sempre; ele mudou a forma como o futebol moderno é jogado em todo o planeta. Desde a sua estreia fulminante no Barcelona em 2008, onde conquistou o inédito 'Sextete' com o famoso estilo *Tiki-Taka*, o estratega espanhol tem pulverizado recordes de eficácia por onde passa. Após dominar a Alemanha com o Bayern Munique, Guardiola transformou o Manchester City na força mais devastadora do futebol inglês, conquistando quatro Premier Leagues consecutivas e a tão desejada Champions League. Com a sua obsessão por detalhes táticos, saídas de bola limpas e o uso inovador de falsos alas e defesas invertidos, ele já ultrapassou a mítica barreira dos 40 títulos na carreira e continua no ativo.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Mircea Lucescu (Roménia) — 38 Títulos</h3>
+      <p>Mircea Lucescu é o maior símbolo de longevidade e sucesso no futebol da Europa de Leste. Embora tenha conquistado troféus importantes na Roménia com o Dinamo e o Rapid de Bucareste, e na Turquia com o Galatasaray e o Besiktas, foi na Ucrânia que o técnico desenhou a sua obra-prima. Ao comando do Shakhtar Donetsk, Lucescu construiu uma filosofia única baseada na contratação de jovens talentos brasileiros combinados com a disciplina tática ucraniana. Ao longo de mais de uma década, conquistou 22 títulos pelo Shakhtar, incluindo a Taça UEFA de 2009. Mais tarde, viria a surpreender o país ao assinar pelo grande rival, o Dynamo Kiev, onde continuou a somar troféus para o seu impressionante palmarés.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Valeriy Lobanovskyi (União Soviética / Ucrânia) — 30 Títulos</h3>
+      <p>Lobanovskyi foi um cientista que utilizou a matemática e a computação para revolucionar o treino desportivo nos anos 70 e 80. À frente do Dynamo Kiev e da seleção da URSS, ele via o futebol como um sistema de 22 elementos interligados, onde o coletivo esmagava qualquer individualidade. Introduziu pressões altas asfixiantes e contra-ataques cirúrgicos a alta velocidade que assombraram a Europa. Sob o seu comando rigoroso e quase militar, o Dynamo Kiev conquistou duas Taças das Taças e dominou o futebol soviético e ucraniano. O seu legado tático serviu de base para o aparecimento de lendas como Andriy Shevchenko e influenciou diretamente os modelos europeus modernos.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Ottmar Hitzfeld (Alemanha) — 28 Títulos</h3>
+      <p>Apelidado de "O General", Ottmar Hitzfeld é um dos treinadores mais respeitados da história do futebol alemão devido à sua inteligência tática, postura fria e gestão de balneários complexos. Alcançou o feito raríssimo de vencer a Champions League por dois clubes rivais diferentes: primeiro com o Borussia Dortmund, em 1997, e mais tarde com o Bayern Munique, em 2001. Hitzfeld era um mestre na organização defensiva e na transição rápida, o que lhe permitiu conquistar 14 troféus domésticos ao serviço do colosso da Baviera, além de vários títulos na Suíça no início da sua carreira, somando um total de 28 conquistas oficiais.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Carlo Ancelotti (Itália) — 27 Títulos</h3>
+      <p>Carlo Ancelotti, o homem do icónico sobolho levantado, é o epítome do treinador de elite moderno. "Carletto" destaca-se não por impor esquemas táticos rígidos, mas pela sua extraordinária capacidade humana de gerir superestrelas e adaptar a equipa ao talento disponível. É o único treinador da história a vencer o campeonato nacional nas cinco grandes ligas europeias (Itália, Inglaterra, França, Alemanha e Espanha). Além disso, detém o recorde absoluto de ser o técnico com mais Champions Leagues conquistadas na história do futebol (vencidas com o AC Milan e o Real Madrid), cimentando o seu lugar como um dos maiores gestores de homens que o desporto já viu.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>José Mourinho (Portugal) — 26 Títulos</h3>
+      <p>O "Special One" irrompeu pelo futebol europeu no início dos anos 2000 como um autêntico furacão tático e mental. José Mourinho revolucionou a periodização tática e a guerra psicológica na imprensa. O seu percurso ficou marcado por conquistas memoráveis com equipas que não eram as favoritas teóricas: levou o FC Porto à glória europeia com a conquista consecutiva da Taça UEFA e da Champions League, e repetiu o feito ao assinar um histórico "Triplete" com o Inter de Milão em 2010. Conquistou campeonatos domésticos em Portugal, Inglaterra, Itália e Espanha, destacando-se pela organização defensiva intransponível e por blocos de equipa que davam a vida pelo seu treinador.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Jock Stein (Escócia) — 26 Títulos</h3>
+      <p>Uma lenda imortal do futebol escocês e o grande mentor de Sir Alex Ferguson. Jock Stein operou o maior milagre do futebol daquele país ao liderar os chamados "Leões de Lisboa" em 1967. Ao comando do Celtic, Stein venceu a Taça dos Clubes Campeões Europeus no Estádio Nacional, em Portugal, utilizando uma equipa composta exclusivamente por jogadores nascidos num raio de 50 quilómetros em redor de Glasgow. Com o seu futebol de ataque total e dinâmico, Stein conquistou uns impressionantes nove campeonatos escoceses consecutivos e uma coleção imensa de taças domésticas, estabelecendo o padrão dourado de sucesso na Escócia.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Louis van Gaal (Países Baixos) — 20 Títulos</h3>
+      <p>Fiel defensor da mítica "Escola Holandesa" e do Futebol Total, Louis van Gaal construiu uma carreira marcada pela disciplina tática de ferro e pelo lançamento audaz de jovens talentos. A sua grande obra de arte aconteceu a meio dos anos 90, quando montou uma equipa lendária no Ajax repleta de miúdos da formação (como Seedorf, Kluivert e Davids) que acabou por conquistar a Champions League de 1995 de forma invicta. Van Gaal exportou com sucesso a sua filosofia tática rigorosa de posse de bola e posicionamento para colossos como o Barcelona e o Bayern Munique, arrecadando campeonatos e taças em todos os países por onde passou.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Giovanni Trapattoni (Itália) — 19 Títulos</h3>
+      <p>Um dos treinadores mais bem-sucedidos do futebol italiano e um mestre absoluto da estratégia defensiva baseada no clássico estilo *Catenaccio*. Trapattoni marcou uma era de ouro ao serviço da Juventus nas décadas de 70 e 80, onde se tornou um dos raríssimos técnicos a vencer todas as competições continentais de clubes possíveis (Champions, Taça UEFA e Taça das Taças). Conhecido pela sua paixão eletrizante na linha lateral e discursos motivacionais inesquecíveis, o italiano também provou a sua veia vencedora fora de portas, sagrando-se campeão nacional na Alemanha (Bayern), Áustria (Salzburgo) e em Portugal, onde quebrou um jejum de 11 anos do Benfica ao conquistar a Liga de 2005.</p>
+    </div>
+  `
+}, 
+{
+  id: 8,
+  category: "carros",
+  title: "Top 10 Veículos Elétricos com Maior Autonomia do Mercado",
+  desc: "Esquece a ansiedade da bateria. Analisamos os automóveis elétricos de topo que quebram recordes de distância com uma única carga através de engenharia aeroespacial e eficiência extrema.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Lucid Air Grand Touring — 839 km de Autonomia</h3>
+      <p>O rei absoluto das longas distâncias no mundo dos elétricos. Desenhado na Califórnia por uma equipa liderada pelo antigo engenheiro-chefe do Tesla Model S, o Lucid Air Grand Touring é um triunfo tecnológico incomparável. Equipado com uma bateria de 112 kWh reais, o segredo da sua autonomia colossal não reside apenas no tamanho do acumulador, mas sim na sua eficiência absurda de motores compactos de alta densidade e num coeficiente aerodinâmico (Cd) recordista de apenas 0.197. Com uma arquitetura elétrica de 900V, o sedã de luxo consegue recuperar cerca de 400 km de autonomia em escassos 15 minutos num posto de carregamento ultra-rápido, redefinindo as viagens transcontinentais sem emissões.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Mercedes-Benz EQS 450+ — 784 km de Autonomia</h3>
+      <p>A Mercedes-Benz aplicou toda a sua herança de luxo e engenharia pesada para criar o EQS, o navio-almirante da sua gama elétrica. Com um pack massivo de baterias que atinge os 107.8 kWh de capacidade útil, este gigante de luxo tira partido de uma silhueta em arco contínuo (design "One-Bow") para cortar o vento com o mínimo de resistência possível. O software de gestão térmica de última geração pré-aquece ou arrefece as células da bateria de forma preditiva com base na rota do GPS, garantindo que cada eletrão é aproveitado ao limite. No interior, o conforto digno de um Classe S é acompanhado por uma regeneração de energia na travagem inteligente que quase anula a necessidade de tocar no pedal do travão.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Volkswagen ID.7 Pro S — 709 km de Autonomia</h3>
+      <p>A Volkswagen deu um salto gigante de maturidade na sua plataforma MEB com o lançamento do ID.7 Pro S. Esta berlina de grandes dimensões foca-se na eficiência aerodinâmica rigorosa e na introdução de um novo motor elétrico traseiro de alta eficiência (denominado APP550). Alimentado por uma nova bateria com cerca de 86 kWh de capacidade útil, o ID.7 foi otimizado com entradas de ar ativas na dianteira e passagens de rodas esculpidas para reduzir os remoinhos de vento que roubam energia. É a resposta europeia mais sólida para frotas e condutores de autoestrada que procuram cruzar países de uma só vez com um conforto acústico de referência.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Tesla Model S Dual Motor — 634 km de Autonomia</h3>
+      <p>O carro que iniciou a revolução elétrica moderna continua a figurar nos lugares cimeiros graças ao desenvolvimento de software contínuo da Tesla. O Model S combina uma bateria de 100 kWh com inversores de carboneto de silício ultra-eficientes e uma gestão de energia que é considerada o padrão da indústria automóvel. A Tesla foca-se na redução de peso milimétrica de todos os componentes do chassis e na integração nativa com a rede Supercharger, que calcula paragens estratégicas com base na temperatura exterior e na elevação do terreno, garantindo que a autonomia real projetada no painel seja uma das mais fiáveis do mercado internacional.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Porsche Taycan Rear-Wheel Drive (Performance Battery Plus) — 678 km de Autonomia</h3>
+      <p>A recente e profunda atualização do Porsche Taycan trouxe melhorias drásticas no capítulo da eficiência, provando que um carro focado em dinâmica desportiva pura também pode ser um campeão de maratona. Com a nova bateria 'Performance Plus' de 105 kWh brutos, a Porsche otimizou os fluxos térmicos, redesenhou a bomba de calor de série e introduziu um motor traseiro mais leve e potente. A sua icónica arquitetura de 800V permite-lhe digerir potências de carregamento brutais de até 320 kW, o que significa que o condutor pode parar para tomar um café rápido e regressar à estrada com carga suficiente para mais quinhentos quilómetros de condução desportiva.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Peugeot e-3008 Electric 230 Long Range — 700 km de Autonomia</h3>
+      <p>A Peugeot surpreendeu o mercado de SUVs de grande volume ao introduzir a variante 'Long Range' do e-3008, assente na nova plataforma STLA Medium do grupo Stellantis. Este modelo recorre a uma enorme bateria de 98 kWh fabricada na Europa, integrada de forma estrutural no piso do carro para não comprometer o espaço interior ou a bagageira. Com um design de estilo SUV-Coupé que suaviza a traseira e jantes aerodinâmicas fechadas, o e-3008 democratiza as autonomias de nível superior, trazendo para o segmento familiar intermédio a capacidade de realizar viagens de longo curso sem as habituais paragens forçadas a meio do caminho.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Hyundai Ioniq 6 Long Range RWD — 614 km de Autonomia</h3>
+      <p>Apelidado de "Electrified Streamliner", o design polarizador do Hyundai Ioniq 6 foi totalmente ditado pelos túneis de vento. Inspirado nas linhas aerodinâmicas dos aviões e comboios do século passado, o carro apresenta uma asa traseira dupla e apêndices ativos nos para-choques que lhe conferem um Cd espetacular de 0.21. Utilizando uma bateria de 77.4 kWh ( substancialmente mais pequena e leve do que os concorrentes desta lista), a Hyundai extrai uma eficiência recorde por cada quilómetro percorrido. Conta ainda com carregamento bidirecional (V2L), permitindo usar a energia do carro para alimentar ferramentas ou eletrodomésticos.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>BMW i7 xDrive60 — 625 km de Autonomia</h3>
+      <p>O BMW i7 aborda a eletrificação através da máxima opulência e refinamento bávaro. Usando a quinta geração da tecnologia eDrive da marca, este colosso aloja uma bateria de 101.7 kWh utilizáveis por baixo do piso do habitáculo. A BMW desenvolveu um sistema inovador de travagem regenerativa adaptativa que recorre à inteligência artificial e aos sensores de condução autónoma: se detetar um carro à frente ou uma descida acentuada, aumenta a regeneração automática; se a estrada estiver livre, deixa o carro planar de forma solta para conservar a energia cinética e prolongar a autonomia.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Polestar 2 Long Range Single Motor — 655 km de Autonomia</h3>
+      <p>A marca de performance elétrica sueca operou uma alteração técnica radical no Polestar 2, mudando a tração do eixo dianteiro para o eixo traseiro nas versões de motor único. Esta mudança, combinada com um novo inversor de corrente e uma bateria atualizada da CATL de 82 kWh, transformou radicalmente a eficiência do veículo. O Polestar 2 consegue agora gerir o fluxo de energia de forma muito mais inteligente sob aceleração rápida, oferecendo uma experiência de condução dinâmica refinada que herda a segurança escandinava da Volvo com uma autonomia sólida para enfrentar invernos rigorosos sem perdas drásticas de rendimento.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Fisker Ocean Extreme — 707 km de Autonomia</h3>
+      <p>Apesar das atribulações corporativas da marca, o Fisker Ocean Extreme alcançou uma marca de homologação impressionante no mercado europeu graças ao seu massivo pack de baterias 'HyperRange' fornecido pela CATL com química de Níquel-Manganês-Cobalto (NMC). O SUV destaca-se pelo seu tejadilho solar integrado (SolarSky), que consegue gerar energia diretamente a partir dos raios solares para alimentar os sistemas secundários do veículo ou acrescentar até 2.000 quilómetros de autonomia gratuita por ano em países com forte exposição solar, fechando este ranking com uma abordagem ecológica singular.</p>
+    </div>
+  `
+},
+{
+  id: 9,
+  category: "música",
+  title: "Top 10 Videoclipes Mais Vistos na História do YouTube",
+  desc: "Os maiores fenómenos da indústria musical que quebraram a internet e acumularam milhares de milhões de visualizações, redefinindo o consumo global de música.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Luis Fonsi ft. Daddy Yankee — 'Despacito' (8.9 Milhares de Milhões)</h3>
+      <p>O maior fenómeno cultural da história do YouTube moderno. Lançado no início de 2017, este videoclipe gravado no bairro de La Perla, em Porto Rico, precisou de apenas 97 dias para atingir a mítica marca de mil milhões de visualizações. 'Despacito' fundiu a Pop latina com o Reggaeton tradicional e quebrou barreiras linguísticas universais, provando o poder do algoritmo da plataforma para massificar a música em espanhol. As cores quentes, a coreografia contagiante e a energia sensual do vídeo estabeleceram um recorde histórico que o mantém isolado como o videoclipe musical de estúdio mais visto de todos os tempos.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Wiz Khalifa ft. Charlie Puth — 'See You Again' (6.9 Milhares de Milhões)</h3>
+      <p>Uma composição carregada de forte impacto emocional que serve de banda sonora oficial ao filme *Velozes e Furiosos 7*. O videoclipe foi desenhado como uma sentida homenagem ao ator Paul Walker, que faleceu tragicamente antes da conclusão do filme. O vídeo intercala imagens emotivas de Charlie Puth a tocar piano ao pôr do sol com clipes de arquivo da carreira de Walker na saga automobilística. A transição final em que os carros de Vin Diesel e Paul Walker se separam em direções opostas numa autoestrada gerou um efeito de partilha massivo na internet, tornando-o num dos vídeos mais partilhados de sempre.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Ed Sheeran — 'Shape of You' (6.6 Milhares de Milhões)</h3>
+      <p>Ed Sheeran afastou-se das suas tradicionais baladas acústicas românticas para abraçar um ritmo Pop tropical e dançável, e a aposta resultou no maior sucesso da sua carreira. O videoclipe apresenta uma narrativa cinematográfica envolvente onde o cantor interpreta um pugilista em treino que se apaixona por outra lutadora, culminando num combate final humorístico com um fato de sumo insuflável. O vídeo complementou de forma perfeita o sucesso estrondoso que a faixa já registava nas plataformas de streaming de áudio, fixando o nome do cantor britânico na aristocracia visual do YouTube.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>PSY — 'Gangnam Style' (5.8 Milhares de Milhões)</h3>
+      <p>O vídeo que, literalmente, "partiu" o contador do YouTube em 2012. O sul-coreano PSY foi o grande pioneiro da globalização da cultura K-Pop ao criar uma sátira visual hilariante sobre o estilo de vida luxuoso do bairro de Gangnam, em Seul. Com a sua icónica "dança do cavalo" e cenários absurdos que incluem garagens, saunas e elevadores, o clipe tornou-se o primeiro vídeo da história a atingir mil milhões de visualizações na plataforma. O tráfego gerado foi tão violento que os engenheiros da Google foram forçados a reescrever o código do contador de visualizações de 32-bit para 64-bit.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Mark Ronson ft. Bruno Mars — 'Uptown Funk' (5.7 Milhares de Milhões)</h3>
+      <p>Uma autêntica celebração da nostalgia Funk, Soul e R&B dos anos 80 trazida para a era moderna com uma produção polida. O videoclipe destaca-se pela sua energia contagiante e coreografias sincronizadas de Bruno Mars e os seus músicos pelas ruas de uma cidade cenográfica americana. A carismática presença de palco de Mars, combinada com os figurinos retro de cores vibrantes e o ritmo irresistível da linha de baixo criada por Mark Ronson, transformou este vídeo num clássico instantâneo e numa presença obrigatória em festas por todo o mundo, acumulando visualizações constantes diariamente.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Crazy Frog — 'Axel F' (5.7 Milhares de Milhões)</h3>
+      <p>Um dos fenómenos mais bizarros da era primitiva da internet que sobreviveu e prosperou na era do streaming moderno. Originalmente criado para comercializar toques de telemóvel nos anos 2000, o sapo animado em 3D protagoniza uma perseguição futurista de alta velocidade ao som de uma remistura eletrónica do tema do filme *O Caçador de Caminhos de Ferro*. O vídeo manteve uma tração impressionante ao longo dos anos devido ao público infantil que o consome em loops contínuos, demonstrando como a animação 3D nostálgica ainda consegue competir com as maiores superestrelas da música real.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>El Chombo ft. Cutty Ranks — 'Dame Tu Cosita' (5.3 Milhares de Milhões)</h3>
+      <p>Outro exemplo claro de como a cultura de desafios virais e memes da internet dita as regras do YouTube moderno. A música de El Chombo, lançada originalmente no final dos anos 90, ganhou uma nova vida quando associada a um vídeo de animação simples que exibe um extraterrestre verde a fazer uma coreografia estranha e fluida de reggaeton. O clipe explodiu de forma viral em plataformas como o Musical.ly (atual TikTok), fazendo com que milhões de utilizadores corressem para o YouTube para ver a animação completa, transformando um meme minimalista num dos maiores colossos digitais mundiais.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Shakira ft. Freshlyground — 'Waka Waka (This Time for Africa)' (4.4 Milhares de Milhões)</h3>
+      <p>O hino oficial do Mundial de Futebol de 2010 na África do Sul continua a ser a música desportiva mais bem-sucedida de sempre. O videoclipe celebra a unidade global através do desporto, misturando coreografias vibrantes lideradas por Shakira com momentos históricos de futebol que incluem lendas como Lionel Messi, Cristiano Ronaldo e Dani Alves. A energia contagiante da dança, as cores da bandeira sul-africana e o refrão poderoso baseado numa marcha militar camaronesa tradicional garantiram que o vídeo continuasse a ser revisto em todos os anos de competição desportiva internacional.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>OneRepublic — 'Counting Stars' (4.3 Milhares de Milhões)</h3>
+      <p>Dirigido por James Lees, o videoclipe de 'Counting Stars' apresenta uma atmosfera sombria, misteriosa e intensamente artística. O clipe alterna entre a banda liderada por Ryan Tedder a tocar num porão poeirento de um edifício antigo cheio de vigas de madeira e lâmpadas penduradas, e um culto religioso ou reunião espiritual que decorre no andar de cima. No final do clipe, o teto cede de forma dramática devido à energia da música. O contraste visual sofisticado e o ritmo envolvente do Pop-Rock folk da banda norte-americana geraram uma longevidade incrível nas tabelas do YouTube.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Maroon 5 — 'Sugar' (4.3 Milhares de Milhões)</h3>
+      <p>O Maroon 5 encerra este ranking com um dos conceitos de videoclipe mais originais e copiados da década. Realizado pelo realizador David Dobkin (do filme *Os Fura-Casamentos*), o clipe documenta a banda a conduzir por Los Angeles num único dia de dezembro de 2014, invadindo casamentos reais de surpresa. A equipa montava secretamente um palco escondido por uma cortina branca atrás dos noivos e, quando a cortina caía, Adam Levine começava a cantar o refrão. As reações genuínas de choque, choro e pura euforia dos noivos e convidados tornaram o vídeo irresistivelmente partilhável.</p>
+    </div>
+  `
+}, 
+{
+  id: 10,
+  category: "futebol",
+  title: "Top 10 Melhores Marcadores de Sempre do Futebol Mundial",
+  desc: "A contagem oficial e atualizada dos maiores predadores da grande área na história do futebol, onde os recordes foram pulverizados por lendas imortais.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Cristiano Ronaldo (Portugal) — 900+ Golos Oficiais</h3>
+      <p>O maior predador da história do futebol mundial. Cristiano Ronaldo lidera o ranking oficial da FIFA de forma isolada, tendo quebrado todas as barreiras imagináveis da longevidade desportiva. Com passagens lendárias pelo Sporting CP, Manchester United, Real Madrid (onde detém a média absurda de mais golos do que jogos), Juventus e Al-Nassr, o astro português reconstruiu o seu estilo de jogo ao longo da carreira, evoluindo de um extremo veloz e fustigador para um ponta-de-lança clínico de um só toque. Ronaldo detém também o recorde absoluto de melhor marcador de sempre das seleções nacionais e da UEFA Champions League, cimentando o seu estatuto de atleta definitivo através de uma ética de trabalho implacável.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Lionel Messi (Argentina) — 850+ Golos Oficiais</h3>
+      <p>O génio argentino Lionel Messi ocupa a segunda posição histórica, exibindo uma das médias de golos por jogo mais impressionantes do futebol moderno. A sua carreira está intrinsecamente ligada ao FC Barcelona, clube onde marcou mais de 670 golos oficiais e conquistou múltiplas Botas de Ouro europeias. Ao contrário dos finalizadores tradicionais, Messi combina o instinto de golo com uma capacidade criativa genial, marcando frequentemente após arrancadas individuais memoráveis a meio-campo, livres diretos milimétricos ou tabelas curtas à entrada da área. Com passagens pelo Paris Saint-Germain e Inter Miami, e tendo coroado o seu legado com o Mundial de 2022 pela Argentina, Messi permanece no topo do Olimpo do futebol.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Josef Bican (Áustria / Checoslováquia) — 805 Golos Oficiais</h3>
+      <p>Durante décadas, Josef Bican foi considerado o detentor do recorde absoluto de golos no futebol mundial antes de ser ultrapassado pela era moderna. Atleta de uma velocidade e potência atlética muito à frente do seu tempo (consta que corria os 100 metros em 10,8 segundos), Bican aterrorizou as defesas da Europa Central entre as décadas de 1930 e 1950, principalmente ao serviço do Slavia de Praga, onde registou médias impressionantes de mais de dois golos por partida em várias temporadas. Os seus registos foram alvo de rigorosa auditoria pela Rec.Sport.Soccer Statistics Foundation (RSSSF) e pela FIFA, validando o número histórico de 805 golos em partidas competitivas oficiais.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Pelé (Brasil) — 762 Golos Oficiais</h3>
+      <p>Edson Arantes do Nascimento, o eterno "Rei do Futebol", marcou uma era dourada no desporto-rei. Embora as contagens românticas e pessoais do Santos e do próprio jogador apontem para mais de 1.200 golos (contabilizando digressões amigáveis de exibição que tinham enorme peso na época), a contagem oficial em competições formais fixa-se em 762 golos. Pelé era o jogador completo: exímio no jogo aéreo apesar de não ser alto, dotado de um drible corporal desconcertante e capaz de rematar com igual potência com os dois pés. O seu impacto no Santos e na Seleção Brasileira, pela qual conquistou três Campeonatos do Mundo, colocou-o na história como o jogador mais influente do século XX.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Romário (Brasil) — 755 Golos Oficiais</h3>
+      <p>Apelidado de "O Gênio da Grande Área", Romário foi um dos finalizadores mais letais e frios que o futebol alguma vez produziu. Conhecido pela sua impressionante explosão em espaços curtos e por um drible de biqueiro caraterístico que apanhava os guarda-redes de surpresa, o avançado brasileiro brilhou intensamente na Europa ao serviço do PSV Eindhoven e do Barcelona de Johan Cruyff. Romário teve também um percurso glorioso nos principais clubes do Rio de Janeiro e foi o grande herói da conquista do Tetracampeonato Mundial do Brasil em 1994. À semelhança de Pelé, perseguiu a sua própria marca histórica de 1.000 golos na carreira, mas os dados oficiais competitivos fixam-no com 755 golos.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Gerd Müller (Alemanha) — 735 Golos Oficiais</h3>
+      <p>"Der Bomber" é a personificação máxima do ponta-de-lança de área alemão. Sem possuir uma técnica refinada ou uma estatura imponente, Gerd Müller tinha um sentido de posicionamento magnético absoluto: a bola parecia procurá-lo sempre na pequena área. Ao serviço do Bayern Munique e da seleção da Alemanha Ocidental nos anos 60 e 70, Müller fuzilou as redes adversárias com golos de todas as formas — de carrinho, de cabeça, de costas para a baliza ou aproveitando ressaltos na área. O seu recorde de 40 golos numa única edição da Bundesliga permaneceu intacto por quase meio século, provando a eficácia assustadora deste campeão mundial e europeu.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Ferenc Puskás (Hungria / Espanha) — 724 Golos Oficiais</h3>
+      <p>Com um pé esquerdo que muitos cronistas da época descreviam como um autêntico "canhão", Ferenc Puskás foi o líder da lendária seleção húngara dos anos 50, os "Magiares Mágicos", que revolucionou o plano tático do futebol europeu. Após a revolução na Hungria, Puskás exilou-se e assinou pelo Real Madrid já com mais de 30 anos e visivelmente acima do peso. O que parecia ser o fim da carreira transformou-se num segundo capítulo glorioso, onde formou uma dupla demolidora com Alfredo Di Stéfano, conquistando múltiplas Taças dos Clubes Campeões Europeus e mantendo a sua média de golos avassaladora até pendurar as botas.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Robert Lewandowski (Polónia) — 650+ Golos Oficiais</h3>
+      <p>Robert Lewandowski é o grande expoente moderno do avançado completo do século XXI. Aliando uma força física formidável a uma técnica refinada de receção e rotação, o polaco construiu um legado indestrutível no futebol alemão, primeiro no Borussia Dortmund e depois no Bayern Munique, onde quebrou o histórico recorde de golos numa época de Gerd Müller ao assinar 41 golos na Bundesliga. Atualmente a espalhar classe e golos ao serviço do FC Barcelona, o avançado polaco mantém uma consistência de treino e nutrição que lhe permite manter médias de topo mundial mesmo numa fase avançada da sua carreira profissional.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Eusébio (Portugal) — 619 Golos Oficiais</h3>
+      <p>O "Pantera Negra" foi a primeira grande superestrela global do futebol português e um dos atletas mais temidos da década de 1960. Dotado de uma aceleração física explosiva e de um remate de meia-distância com o pé direito de uma potência sem paralelo na época, Eusébio transformou o Benfica num colosso europeu capaz de fazer frente ao Real Madrid. O seu desempenho no Mundial de Inglaterra em 1966, onde se sagrou o melhor marcador do torneio com 9 golos e carregou Portugal até ao terceiro lugar, imortalizou o seu nome nos livros de ouro da FIFA, fixando uma marca oficial de 619 golos na carreira profissional.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Zlatan Ibrahimović (Suécia) — 573 Golos Oficiais</h3>
+      <p>Zlatan Ibrahimović fecha este Top 10 com a coleção de golos mais acrobática e plástica da história do futebol. Devido ao seu passado nas artes marciais (faixa negra em Taekwondo), o avançado sueco conseguia pontapear a bola a alturas e ângulos fisicamente impossíveis para um jogador comum da sua estatura de quase dois metros. Com golos oficiais distribuídos por gigantes como Ajax, Juventus, Inter, Barcelona, AC Milan, PSG, Manchester United e LA Galaxy, Zlatan aliou uma autoconfiança lendária a uma finalização de elite, assinando obras de arte intemporais que garantem o seu lugar entre os imortais do golo.</p>
+    </div>
+  `
+},
+{
+  id: 11,
+  category: "carros",
+  title: "Top 10 Marcas de Supercarros Mais Exclusivas do Mundo",
+  desc: "Muito para lá do luxo convencional. Entra no universo restrito das marcas de hipercarros que produzem obras de arte sobre rodas em edições ultra-limitadas.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Bugatti (França)</h3>
+      <p>Fundada em 1909 por Ettore Bugatti, a marca francesa com sede em Molsheim é o sinónimo definitivo de opulência, velocidade e engenharia extrema. Sob a filosofia de "se é comparável, já não é um Bugatti", a empresa chocou o planeta no século XXI com o Veyron e o Chiron, máquinas movidas pelo colossal motor W16 de 8.0 litros com quatro turbos. A marca opera num patamar onde os clientes não compram apenas um carro, mas sim uma peça de alta-costura automóvel. Modelos especiais como o 'La Voiture Noire' ou o 'Centodieci', produzidos em unidades que se contam pelos dedos de uma mão, ultrapassam facilmente a fasquia dos 10 a 18 milhões de euros antes de impostos.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Pagani Automobili (Itália)</h3>
+      <p>Fundada pelo genial designer argentino Horacio Pagani em San Cesario sul Panaro, a Pagani trata os automóveis como esculturas renascentistas dotadas de motores mecânicos violentos. Conhecida pelos icónicos modelos Zonda, Huayra e Utopia, a marca destaca-se pela obsessão doentia pelos detalhes: cada parafuso de titânio tem o logótipo da marca gravado e custa uma pequena fortuna. A Pagani foi pioneira no uso do 'Carbo-Titanium' (uma mistura patenteada de fibra de carbono com filamentos de titânio) e utiliza motores V12 construídos à mão especificamente pela divisão AMG da Mercedes-Benz. A sua produção anual é extremamente reduzida, garantindo que ver um exemplar na rua seja um evento único.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Koenigsegg (Suécia)</h3>
+      <p>O que acontece quando um jovem visionário sueco decide desafiar as marcas mais estabelecidas do mundo a partir de um hangar de aviação militar? Christian von Koenigsegg transformou a sua marca num laboratório de ficção científica automóvel. A Koenigsegg é responsável por patentes mecânicas revolucionárias, como o motor sem árvores de cames (Freevalve), o sistema Direct Drive que abdica de uma caixa de velocidades tradicional, e jantes ocas feitas inteiramente de fibra de carbono num só bloco. Modelos como o Jesko, o Regera e o familiar de quatro lugares Gemera quebram consecutivamente os recordes mundiais de velocidade máxima e aceleração, operando no limiar da física pura.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Rimac Automobili (Croácia)</h3>
+      <p>A Rimac é a marca que provou ao mundo que o futuro elétrico pode ser incrivelmente emocionante e exclusivo. Fundada por Mate Rimac numa garagem quando tentava converter o seu velho BMW de corrida, a empresa cresceu a um ritmo tão vertiginoso que acabou por comprar uma participação maioritária na própria Bugatti. O seu hipercarro Rimac Nevera é uma força da natureza: equipado com quatro motores elétricos independentes (um por cada roda), debita cerca de 1.914 cavalos e consegue acelerar dos 0 aos 100 km/h em menos de dois segundos. A marca fabrica os seus próprios sistemas de baterias e inversores, sendo fornecedora de tecnologia de ponta para a Porsche e a Aston Martin.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>McLaren Special Operations - MSO (Reino Unido)</h3>
+      <p>Se a divisão regular da McLaren já produz supercarros de topo, a MSO (McLaren Special Operations) eleva a fasquia para o território da exclusividade absoluta. Este departamento ultra-secreto é responsável por desenhar e construir os hipercarros da 'Ultimate Series', como o lendário McLaren P1, o focado em pista Senna, o monolugar de tejadilho aberto Elva e o espetacular Speedtail (um cruzamento aerodinâmico de três lugares inspirado no mítico McLaren F1 de 1992). A MSO realiza os desejos mais bizarros dos clientes mais ricos do planeta, desde criar tintas com pó de diamantes reais até integrar componentes banhados a ouro de 24 quilates para isolamento térmico do motor.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Gordon Murray Automotive - GMA (Reino Unido)</h3>
+      <p>Criada pelo lendário projetista de Fórmula 1 e criador do McLaren F1, o Professor Gordon Murray, esta marca rejeita a tendência moderna de hipercarros pesados cheios de ecrãs e turbos. A GMA foca-se na pureza analógica absoluta. Os seus modelos T.50 e T.33 são considerados os automóveis mais puristas do planeta: apresentam caixas manuais em H, peso pluma inferior a 1.000 kg através de fibra de carbono de especificação aeroespacial, e motores V12 atmosféricos criados pela Cosworth que gritam até às 12.100 rotações por minuto. O pormenor mais marcante do T.50 é uma ventoinha traseira ativa que suga o carro contra o solo, replicando tecnologia proibida da F1.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Zenvo Automotive (Dinamarca)</h3>
+      <p>A Dinamarca não é propriamente conhecida pela sua indústria automóvel, mas a Zenvo colocou o país nórdico no mapa dos entusiastas de velocidade extrema. Operando a partir de Præstø, a marca produz hipercarros artesanais em números ridiculamente baixos (frequentemente menos de cinco unidades por ano). Ficou mundialmente famosa devido ao modelo TSR-S e à sua mítica asa traseira centrípeta: um enorme aileron que se inclina ativamente para os lados esquerda e direita durante as curvas para gerar apoio aerodinâmico e estabilizar o chassis. O seu modelo mais recente, o Aurora, combina um motor V12 com turboalimentação e eletrificação para criar uma obra de engenharia escandinava avassaladora.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Hennessey Special Vehicles (EUA)</h3>
+      <p>Vinda diretamente do Texas, a Hennessey começou como uma preparadora de carros americanos musculados antes de criar a sua própria divisão de veículos especiais para disputar o título de carro de estrada mais rápido do planeta. Com o Venom GT e o mais recente Venom F5, a marca personifica a filosofia da força bruta americana aliada a um chassis leve de fibra de carbono. O F5 utiliza um motor V8 biturbo de 6.6 litros, carinhosamente apelidado de "Fury" (Fúria), que debita uns assustadores 1.817 cavalos de potência pura enviados diretamente para as rodas traseiras, desenhado com o objetivo claro de ultrapassar a barreira mítica dos 500 km/h.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>SSC North America (EUA)</h3>
+      <p>Anteriormente conhecida como Shelby SuperCars (sem ligação direta à Shelby de Carroll Shelby), a SSC é uma marca americana focada obsessivamente em engenharia de velocidade de ponta e recordes de velocidade máxima em linha reta. O seu modelo topo de gama, o SSC Tuatara, apresenta um design fluido inspirado na indústria aeroespacial com um coeficiente de arrasto aerodinâmico excecionalmente baixo. Equipado com um bloco V8 que funciona com combustível E85 (etanol), o carro gerou enormes debates na internet com as suas tentativas de recorde mundial, cimentando o seu lugar como uma das marcas mais exclusivas e temidas pelos colossos do Velho Continente.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Apollo Automobili (Alemanha / Hong Kong)</h3>
+      <p>Nascida a partir das cinzas da antiga Gumpert (criadora do icónico e agressivo Gumpert Apollo), a marca foi refundada com uma estética radical que parece saída diretamente de um livro de banda desenhada futurista ou de um filme de ficção científica. O seu modelo principal, o Apollo Intensa Emozione (IE), apresenta uma carroçaria de fibra de carbono cheia de ângulos afiados, cortes dramáticos e uma asa traseira colossal. O coração da máquina é um motor V12 atmosférico de 6.3 litros derivado de blocos de competição que emite um som agudo ensurdecedor. Com apenas 10 unidades produzidas em todo o mundo, garante um lugar de destaque na lista da exclusividade visual e mecânica.</p>
+    </div>
+  `
+},
+{
+  id: 12,
+  category: "música",
+  title: "Top 10 Melhores Álbuns de Sempre da História da Música",
+  desc: "Viaja pelas obras-primas conceituais e revoluções sónicas que redefiniram as técnicas de estúdio e se tornaram as bandas sonoras definitivas da humanidade.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>The Beatles — *Sgt. Pepper's Lonely Hearts Club Band* (1967)</h3>
+      <p>O álbum que transformou definitivamente o Rock N' Roll numa forma de arte académica e conceptual. Cansados da histeria dos concertos ao vivo, os Beatles fecharam-se nos estúdios de Abbey Road com o produtor George Martin para criar uma obra onde a banda assumia o alter ego de uma banda vitoriana fictícia. Introduziram técnicas revolucionárias como a gravação em multi-pistas (overdubbing), efeitos de flanger, colagens de fitas magnéticas e a integração de orquestras clássicas em estruturas pop. Com hinos como 'A Day in the Life' e 'Lucy in the Sky with Diamonds', o disco estabeleceu a era dos álbuns conceituais, provando que um LP podia ser uma experiência imersiva e não apenas uma coleção de singles de rádio.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Michael Jackson — *Thriller* (1982)</h3>
+      <p>Produzido pelo genial Quincy Jones, *Thriller* transcendeu as barreiras da música para se tornar um marco sociocultural global e o álbum mais vendido de todos os tempos. Michael Jackson fundiu com mestria a Pop, o Rock, o Funk e o R&B, quebrando barreiras raciais nas rádios e na recém-criada MTV. O alinhamento é uma coleção impecável de clássicos como 'Billie Jean' (com a sua linha de baixo hipnótica), 'Beat It' (com o icónico solo de guitarra de Eddie Van Halen) e a faixa-título 'Thriller', que revolucionou a indústria dos videoclipes ao transformá-los em curtas-metragens cinematográficas de alto orçamento, fixando o estatuto de Michael como o Rei da Pop.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Pink Floyd — *The Dark Side of the Moon* (1973)</h3>
+      <p>Uma obra-prima sónica que permaneceu uns impressionantes 741 semanas consecutivas na tabela Billboard 200. Gravado nos estúdios Abbey Road, este álbum conceptual explora as pressões da vida moderna: o tempo, o dinheiro, a alienação, a morte e a loucura mental. Sob a liderança lírica de Roger Waters e a mestria de guitarra espacial de David Gilmour, o engenheiro de som Alan Parsons utilizou técnicas vanguardistas de gravação quádrupla, sintetizadores analógicos primitivos (EMS VCS 3) e loops de efeitos sonoros reais (como caixas registadoras e relógios). É considerado o pináculo do Rock Progressivo e o teste audiófilo definitivo para sistemas de som de alta fidelidade.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Marvin Gaye — *What's Going On* (1971)</h3>
+      <p>Afastando-se da fórmula comercial e rígida de hits da mítica editora Motown, Marvin Gaye tomou o controlo criativo absoluto da sua carreira para dar voz às dores da sociedade americana. Escrito sob a perspetiva de um veterano que regressava da Guerra do Vietname, o álbum aborda de forma corajosa a pobreza urbana, o racismo estrutural, a toxicodependência e o ambiente. Musicalmente, é uma suite contínua e sofisticada de Soul e Jazz texturizado, onde as canções fluem umas nas outras sem interrupções. O disco provou que a música negra americana podia ser profundamente política, espiritual e comercialmente devastadora ao mesmo tempo.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>The Beach Boys — *Pet Sounds* (1966)</h3>
+      <p>Fruto do isolamento criativo e da genialidade obsessiva de Brian Wilson, este álbum desafiou os limites da engenharia de estúdio da década de 60. Wilson utilizou os melhores músicos de sessão de Los Angeles (The Wrecking Crew) e uma instrumentação bizarra para a pop, que incluía campainhas de bicicletas, órgãos de igreja, harmónicas francesas, cães a ladrar e o misterioso eletro-teremim. O resultado foi um arranjo de harmonias vocais complexas e sinfonias Pop barrocas que serviu de inspiração direta para os Beatles criarem o *Sgt. Pepper*. Faixas como 'God Only Knows' são consideradas por Paul McCartney como algumas das melodias mais belas já escritas na história.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Fleetwood Mac — *Rumours* (1977)</h3>
+      <p>Criado num cenário de caos emocional absoluto, onde os cinco membros da banda estavam a passar por divórcios e separações traumáticas alimentadas por excessos de estúdio, *Rumours* transformou a dor privada num dos maiores sucessos comerciais do mundo. As tensões interpessoais serviram de combustível lírico, resultando num diário aberto onde cada membro escrevia ataques e declarações diretas aos parceiros de banda. Faixas como 'Go Your Own Way', 'Dreams' e 'The Chain' ostentam uma produção de Pop-Rock acústico brilhante e polido, provando que a honestidade emocional crua pode ser embalada em harmonias perfeitas.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Nirvana — *Nevermind* (1991)</h3>
+      <p>O álbum que, de forma violenta, retirou o Pop artificial e o Glam Metal oitentista do topo do mundo e colocou o Rock Alternativo no centro da cultura de massas. Liderados pela voz rasgada e pelas composições angustiadas de Kurt Cobain, os Nirvana uniram a fúria do Punk subterrâneo à sensibilidade melódica da Pop. Sob a produção limpa mas pesada de Butch Vig, faixas como 'Smells Like Teen Spirit', 'Come as You Are' e 'Lithium' definiram o som Grunge de Seattle e tornaram-se a bandeira de revolta da 'Geração X', mudando os rumos estéticos da moda e da atitude dos jovens nos anos 90.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Bob Dylan — *Highway 61 Revisited* (1965)</h3>
+      <p>O disco em que o maior poeta da folk acústica americana decidiu "ligar-se à eletricidade" e chocar os puristas do género. Ao adotar uma banda de Blues-Rock estridente e crua, Dylan revolucionou a escrita de canções populares, injetando poesia surrealista, crítica literária e cinismo social em estruturas de canções mais longas. A faixa de abertura, 'Like a Rolling Stone', quebrou as regras das rádios da época com os seus mais de 6 minutos de duração e a sua introdução avassaladora de tarola e órgão, redefinindo o que era aceitável colocar no topo das tabelas de vendas mundiais.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Radiohead — *OK Computer* (1997)</h3>
+      <p>Lançado nas vésperas do novo milénio, *OK Computer* antecipou com uma precisão assustadora o isolamento digital, a paranóia tecnológica, a globalização desenfreada e a depressão da vida corporativa moderna. Afastando-se das estruturas tradicionais do Britpop, a banda de Thom Yorke abraçou paisagens sonoras melancólicas, guitarras texturizadas abstratas e elementos eletrónicos vanguardistas. Com faixas épicas como 'Paranoid Android' (uma suite dividida em três partes distintas) e 'Karma Police', o álbum é amplamente considerado a última grande obra-prima do Rock alternativo do século XX.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Miles Davis — *Kind of Blue* (1959)</h3>
+      <p>O álbum de Jazz mais vendido e influente da história da música mundial. Gravado em apenas duas sessões de estúdio com o mínimo de ensaios prévios, o trompetista Miles Davis reuniu um sexteto lendário (que incluía John Coltrane e Bill Evans) para abandonar as estruturas rápidas e complexas do Bebop tradicional e introduzir o Jazz Modal. Baseado em improvisações sobre escalas e modos musicais em vez de progressões rígidas de acordes, o disco respira com uma liberdade, espaço e melancolia noturnas inigualáveis. A sua influência estende-se muito para além do Jazz, moldando géneros como o Rock Progressivo, o Ambient e o Minimalismo moderno.</p>
+    </div>
+  `
+},
+{
+  id: 13,
+  category: "futebol",
+  title: "Top 10 Treinadores com Mais Títulos na Champions League",
+  desc: "A elite da elite europeia. Descobre os estrategas que conquistaram a glória máxima do futebol de clubes e levantaram a mítica 'Orelhuda' mais vezes na história.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Carlo Ancelotti (Itália) — 5 Títulos</h3>
+      <p>O rei indiscutível da UEFA Champions League. Carlo Ancelotti detém o recorde absoluto de títulos como treinador, tendo erguido o troféu por cinco vezes. A sua lenda na competição começou ao serviço do AC Milan, clube que levou à glória europeia em 2003 e 2007, gerindo um dos meios-campos mais talentosos da história do futebol. Mais tarde, "Carletto" mudou-se para o Real Madrid, onde quebrou o jejum dos merengues ao conquistar a mítica "Décima" em 2014, voltando a triunfar em 2022 e 2024. O seu segredo reside na extraordinária capacidade de gestão humana e adaptabilidade tática, permitindo que as superestrelas brilhem sob o seu comando tranquilo.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Pep Guardiola (Espanha) — 3 Títulos</h3>
+      <p>Pep Guardiola é sinónimo de revolução tática e domínio coletivo na Europa. O técnico catalão estreou-se no banco do Barcelona a vencer a Champions League em 2009, repetindo o feito em 2011 com uma das equipas mais dominantes e esteticamente perfeitas de sempre, assente no futebol de posse (Tiki-Taka) e no génio de Lionel Messi. Após uma longa e obsessiva busca ao comando do Manchester City, Guardiola juntou-se ao restrito clube dos tricampeões europeus em 2023, ao assinar um histórico "Triplete" com o clube inglês, cimentando o seu lugar como um dos maiores pensadores da história do desporto.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Zinedine Zidane (França) — 3 Títulos</h3>
+      <p>Zinedine Zidane alcançou um feito que muitos especialistas consideravam impossível no futebol moderno: conquistar três Champions Leagues consecutivas (2016, 2017 e 2018). Ao assumir o comando técnico do Real Madrid, o astro francês utilizou o seu enorme estatuto e aura de lenda viva para pacificar um balneário de egos gigantescos. Sob a sua liderança, o Real Madrid transformou a Champions League no seu quintal privado, demonstrando um cinismo competitivo letal nas fases a eliminar. Zidane detém a média mais avassaladora da história da prova, tendo ganho a competição em todas as épocas completas em que treinou o clube.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Bob Paisley (Inglaterra) — 3 Títulos</h3>
+      <p>Bob Paisley foi o grande arquiteto do domínio do Liverpool no futebol europeu durante o final da década de 70 e início de 80. Substituindo o mítico Bill Shankly, Paisley elevou o clube a um patamar superior de eficácia, conquistando a Taça dos Clubes Campeões Europeus em 1977, 1978 e 1981. Conhecido pela sua abordagem humilde, mas com um olho clínico para a estratégia e contratações cirúrgicas, ele montou uma equipa britânica agressiva e tecnicamente evoluída que aterrorizou o continente, tornando-se o primeiro treinador da história a atingir a marca dos três títulos europeus.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Sir Alex Ferguson (Escócia) — 2 Títulos</h3>
+      <p>Embora o seu domínio doméstico na Premier League tenha sido avassalador, Sir Alex Ferguson teve de lutar arduamente para conquistar a Europa com o Manchester United. O seu primeiro título chegou em 1999, numa das finais mais dramáticas de sempre, com dois golos nos descontos frente ao Bayern Munique que selaram o "Treble". O segundo troféu foi conquistado em Moscovo, em 2008, ao derrotar o Chelsea nas grandes penalidades, numa equipa liderada pelo jovem Cristiano Ronaldo. Ferguson disputou ainda mais duas finais (2009 e 2011), caindo apenas perante o super Barcelona de Guardiola.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>José Mourinho (Portugal) — 2 Títulos</h3>
+      <p>O "Special One" inscreveu o seu nome a letras de ouro na competição ao vencer o troféu por duas equipas que não figuravam no lote de principais favoritas. Em 2004, chocou o planeta ao liderar um FC Porto ultra-organizado e mentalmente indomável até à conquista do troféu em Gelsenkirchen. Seis anos mais tarde, em 2010, repetiu a proeza com o Inter de Milão, desenhando uma obra-prima defensiva e estratégica nas meias-finais contra o Barcelona antes de bater o Bayern Munique na final, completando o único "Triplete" da história do futebol italiano.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Jupp Heynckes (Alemanha) — 2 Títulos</h3>
+      <p>Jupp Heynckes é um sinónimo de eficácia germânica e justiça desportiva. Conquistou a sua primeira Champions League em 1998 ao serviço do Real Madrid, quebrando um jejum de 32 anos do clube espanhol na prova. No entanto, o seu momento mais alto aconteceu em 2013, ao comando do Bayern Munique: após a enorme desilusão de perder a final em casa no ano anterior, Heynckes reergueu o grupo psicologicamente para esmagar a concorrência europeia e vencer a final alemã em Wembley contra o Borussia Dortmund, conquistando o primeiro "Triplete" do futebol alemão.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Ottmar Hitzfeld (Alemanha) — 2 Títulos</h3>
+      <p>"O General" alcançou o feito raríssimo de vencer a principal competição de clubes da Europa por dois rivais acérrimos do futebol alemão. Em 1997, guiou o Borussia Dortmund a uma vitória histórica e surpreendente contra a Juventus de Zidane. Quatro anos mais tarde, em 2001, Hitzfeld levou o Bayern Munique ao topo da Europa ao derrotar o Valência nas grandes penalidades. Destacou-se sempre pela sua frieza matemática na leitura de jogo e por montar blocos defensivos praticamente intransponíveis em eliminatórias a duas mãos.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Vicente del Bosque (Espanha) — 2 Títulos</h3>
+      <p>Com a sua postura calma e o seu icónico bigode, Vicente del Bosque foi o homem certo para guiar o Real Madrid na transição para a era dos "Galácticos". Assumindo o clube em momentos de turbulência, Del Bosque estabilizou o balneário e conquistou a Champions League em 2000 (vencendo o Valência) e em 2002 (com o antológico golo de volei de Zidane contra o Leverkusen). A sua capacidade de dar liberdade criativa aos talentos sem perder o equilíbrio defensivo tornou-o num dos treinadores mais queridos da história do clube madrileno.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Béla Guttmann (Hungria) — 2 Títulos</h3>
+      <p>Béla Guttmann fecha esta lista como uma das figuras mais místicas e influentes do futebol mundial. O técnico húngaro revolucionou o Benfica no início dos anos 60, apostando na prata da casa e no génio emergente de Eusébio. Sob o seu comando audaz e ofensivo, as "Águias" quebraram o monopólio inicial do Real Madrid, conquistando a Taça dos Campeões Europeus de forma consecutiva em 1961 (contra o Barcelona) e 1962 (derrotando o próprio Real Madrid por 5-3). À sua saída, lançou a famosa "Maldição de Guttmann", que reza que o clube não voltará a ser campeão europeu durante 100 anos.</p>
+    </div>
+  `
+},
+{
+  id: 14,
+  category: "carros",
+  title: "Top 10 Carros Elétricos com Carregamento Mais Rápido",
+  desc: "Tempo é dinheiro. Conhece os automóveis elétricos de vanguarda que utilizam arquiteturas de alta voltagem para recuperar centenas de quilómetros em poucos minutos.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Lotus Emeya / Eletre — 400 kW</h3>
+      <p>A nova era da Lotus, agora focada na hiper-eletrificação, colocou a marca britânica no topo absoluto da velocidade de carregamento. Tanto o SUV Eletre como a berlina Emeya utilizam uma arquitetura de 800V ultra-avançada capaz de digerir uma potência pico pornográfica de 400 kW. Se encontrares um posto público compatível com esta potência, podes carregar a bateria de 10% a 80% em escassos 14 a 15 minutos. Isto traduz-se em recuperar uns impressionantes 310 km de autonomia em apenas 10 minutos de paragem, fixando o novo recorde da indústria automóvel de produção em massa.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Rimac Nevera — 350 kW (Otimizado)</h3>
+      <p>O hipercarro elétrico croata não destrói recordes apenas na pista; a sua gestão de eletrões é uma obra de arte da engenharia. Com um pack de baterias de 120 kWh desenhado internamente pela Rimac, o Nevera suporta uma potência de carregamento de 350 kW. No entanto, o seu grande trunfo é a curva de carregamento: graças a um sistema de refrigeração líquida com canais milimétricos e química de células avançada, o carro consegue manter a potência máxima perto dos 350 kW durante muito mais tempo do que os elétricos normais, preenchendo a bateria de 0 a 80% em menos de 20 minutos.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Porsche Taycan (Nova Geração) — 320 kW</h3>
+      <p>A Porsche operou uma revolução técnica profunda na atualização do Taycan. A berlina desportiva alemã elevou a sua potência máxima de carregamento de 270 kW para uns brutais 320 kW. A marca de Estugarda otimizou a bateria Performance Plus (agora com 105 kWh) para ser menos sensível à temperatura exterior. O carro consegue iniciar o processo de carga rápida a potências elevadas mesmo em climas frios, reduzindo o tempo de espera no posto para apenas 18 minutos (dos 10% aos 80%), garantindo que as paragens na autoestrada sejam quase tão rápidas como atestar um depósito de combustível.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Hyundai Ioniq 5 / Ioniq 6 — 350 kW (Teórico) / 240 kW Reais Sustentados</h3>
+      <p>O grupo Hyundai chocou o mercado ao introduzir a plataforma E-GMP (com arquitetura de 800V) num segmento de preço focado nas famílias. Embora as especificações técnicas apontem para compatibilidade com postos de 350 kW, o carro atinge um pico real de 240 kW. O segredo do Ioniq 5 e do Ioniq 6 é a sua espetacular consistência: o carro salta para os 240 kW quase instantaneamente e mantém uma velocidade absurda até passar os 70% de carga. O resultado prático é uma paragem de apenas 18 minutos para ir dos 10% aos 80%, humilhando carros que custam o triplo do preço.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Kia EV6 / EV9 — 240 kW</h3>
+      <p>Partilhando a mesma arquitetura de 800V (E-GMP) da sua marca irmã Hyundai, os Kia EV6 e o enorme SUV de sete lugares EV9 são autênticos monstros de eficiência logística. Mesmo o massivo EV9, que carrega uma bateria pesada de 99.8 kWh para garantir uma autonomia familiar sólida, consegue despachar o carregamento de 10% a 80% em cerca de 24 minutos. A Kia integra um sistema inteligente de pré-condicionamento térmico que aquece a bateria através da bomba de calor enquanto o condutor navega em direção a um carregador ultra-rápido no GPS, garantindo a velocidade máxima logo ao ligar o cabo.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Lucid Air — 300 kW</h3>
+      <p>A berlina de ultra-luxo americana Lucid Air utiliza a arquitetura elétrica de maior voltagem do mercado atual (mais de 900V). Isto permite-lhe carregar a um pico de 300 kW sem que os cabos ou a bateria aqueçam de forma drástica. Graças à eficiência geral do carro e ao seu coeficiente aerodinâmico recordista, a velocidade de carregamento traduz-se em números impressionantes na vida real: o Lucid Air consegue recuperar 400 km de autonomia real em apenas 15 minutos. É o equivalente elétrico a ter um jato privado para viagens longas de autoestrada.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Audi e-tron GT — 270 kW</h3>
+      <p>Construído sobre a mesma plataforma J1 desenvolvida em parceria com a Porsche, o Audi e-tron GT partilha grande parte do ADN de alta voltagem do grupo Volkswagen. Com uma capacidade de carga de 270 kW, o Gran Turismo alemão utiliza três circuitos de refrigeração separados para gerir o calor gerado pelos eletrões em fúria. O sistema consegue injetar energia suficiente para percorrer 100 km em apenas 5 minutos de ligação à corrente. O painel de instrumentos digital do Audi indica ao milímetro a potência de kW recebida, oferecendo uma experiência tecnológica de topo.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Tesla Model S / Model X (V3/V4 Supercharger) — 250 kW</h3>
+      <p>Ao contrário dos concorrentes desta lista, a Tesla continua fidelizada à arquitetura tradicional de 400V nos seus modelos premium. No entanto, a marca compensa isso com a melhor engenharia de software do planeta e uma união perfeita com a sua própria rede de Superchargers. O Model S e o Model X atingem um pico de 250 kW nos postos V3 e V4. A velocidade decresce de forma mais acentuada após os 50% de carga devido à limitação dos 400V, mas a facilidade do ecossistema "Plug & Charge" (basta ligar o cabo e o carro trata do pagamento automaticamente) compensa os minutos extra.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Genesis GV60 / G80 Electrified — 240 kW</h3>
+      <p>A divisão de luxo do grupo Hyundai utiliza a mesma base de 800V para atacar o segmento premium dominado pelas marcas alemãs. O crossover desportivo GV60 aproveita a gestão eletrónica de última geração para garantir que o utilizador passe o mínimo de tempo possível em áreas de serviço. Com um pico de 240 kW estável, o carro demora os mesmos 18 minutos cronometrados para atingir os 80% de capacidade celular. Destaca-se ainda pelo design interior requintado e pela introdução de tecnologia de carregamento por indução (sem fios) em fase de testes em mercados selecionados.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>BMW i7 / iX (xDrive50) — 195 kW / 200 kW</h3>
+      <p>A BMW optou por uma abordagem diferente, focando-se na estabilidade a longo prazo da bateria em vez de picos de kW curtos e agressivos que aceleram a degradação celular. O i7 e o iX carregam a uma potência máxima de cerca de 200 kW em corrente contínua (DC). Embora o número pareça inferior ao dos rivais diretos de 800V, a BMW desenhou uma "curva de carregamento plana": o carro mantém-se perto dos 150 kW durante quase todo o processo, permitindo recuperar 150 km de autonomia em 10 minutos e alcançar os 80% em uns muito aceitáveis 30 minutos.</p>
+    </div>
+  `
+},
+{
+  id: 15,
+  category: "música",
+  title: "Top 10 Melhores Músicas de Sempre da História",
+  desc: "As composições divinas que transcenderam épocas, uniram culturas e se tornaram as bandas sonoras definitivas da experiência humana na Terra.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Queen — 'Bohemian Rhapsody' (1975)</h3>
+      <p>A composição mais audaz, complexa e genial da história da música popular. Escrita inteiramente por Freddie Mercury, 'Bohemian Rhapsody' desafiou todas as regras da indústria ao condensar, em quase seis minutos, uma suite musical sem refrão dividida em três secções distintas: uma balada fatalista ao piano, uma secção de ópera maximalista com dezenas de vozes sobrepostas (overdubbing) e uma explosão final de Hard Rock cru liderada pela guitarra de Brian May. O tema quebrou os moldes das rádios da época, que exigiam temas curtos de três minutos, e tornou-se um hino universal e imortal que continua a arrepiar multidões em estádios em todo o mundo.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>John Lennon — 'Imagine' (1971)</h3>
+      <p>Uma prece laica pela paz mundial embalada numa das melodias de piano mais belas e instantaneamente reconhecíveis já escritas. Despida de arranjos complexos ou artifícios técnicos, a canção de John Lennon convida o ouvinte a idealizar um mundo sem fronteiras políticas, sem divisões religiosas e sem ganância material. Coproduzida por Yoko Ono e Phil Spector, a força de 'Imagine' reside na sua simplicidade desarmante e na sua mensagem humanitária universal. A faixa transcendeu o panorama musical para se transformar num manifesto pacifista global, sendo entoada em momentos de crise, luto e esperança histórica por toda a humanidade.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Michael Jackson — 'Billie Jean' (1983)</h3>
+      <p>O pináculo da Pop moderna e a música que definiu os anos 80. O produtor Quincy Jones e Michael Jackson passaram semanas a afinar o som da bateria e aquela que é considerada a linha de baixo mais hipnótica e contagiante da história da música. 'Billie Jean' é uma obra-prima de tensão sónica e rítmica, misturando Funk, R&B e Pop com uma letra sombria sobre paranoia e acusações de paternidade. A sua performance no especial da Motown 25, onde Michael estreou o icónico passo de dança "Moonwalk", selou o destino da canção como um monumento cultural que mudou os videoclipes e a cultura pop para sempre.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>The Beatles — 'Yesterday' (1965)</h3>
+      <p>A canção mais vezes regravada e reinterpretada na história da música mundial, com mais de 2.200 versões registadas. Curiosamente, a melodia surgiu a Paul McCartney num sonho, e o título provisório era 'Scrambled Eggs' (Ovos Mexidos) antes de a letra melancólica sobre a perda e a nostalgia ser escrita. Rompendo com as estruturas tradicionais dos Beatles, o produtor George Martin decidiu deixar apenas a voz e a guitarra acústica de Paul acompanhadas por um quarteto de cordas clássico. O resultado é uma obra de arte minimalista, cuja beleza harmónica e vulnerabilidade emocional tocam a alma de qualquer geração.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Led Zeppelin — 'Stairway to Heaven' (1971)</h3>
+      <p>Considerada o Santo Graal do Rock, esta canção é uma viagem progressiva que começa como uma balada folk medieval e mística, guiada por uma flauta doce e pela guitarra dedilhada de Jimmy Page, e vai crescendo de forma orgânica em intensidade. A voz operática de Robert Plant guia o ouvinte até ao clímax da canção: um dos solos de guitarra mais icónicos, imitados e aclamados de todos os tempos, seguido por uma explosão de Hard Rock demolidora. 'Stairway to Heaven' definiu o conceito de "épico" no rock clássico, tornando-se a música mais requisitada nas rádios americanas durante a década de 1970.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Nirvana — 'Smells Like Teen Spirit' (1991)</h3>
+      <p>O hino de revolta que destruiu os anos 80 e redefiniu a atitude da juventude mundial. Construída sobre uma estrutura simples de quatro acordes inspirada nos Pixies (alternando dinâmicas de versos calmos com refrões explosivos e barulhentos), a canção de Kurt Cobain deu voz à apatia, angústia e frustração da chamada "Geração X". A introdução de guitarra crua e a bateria demolidora de Dave Grohl catapultaram o Rock Alternativo e o movimento Grunge de Seattle diretamente para o centro da cultura de massas, mudando para sempre o rumo da história da música, da moda e da indústria fonográfica.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Bob Dylan — 'Like a Rolling Stone' (1965)</h3>
+      <p>A música que mudou radicalmente a natureza da escrita de canções populares. Ao misturar a agressividade do Blues-Rock elétrico com a poesia cínica, literária e confrontacional da contracultura, Bob Dylan quebrou o monopólio das canções de amor açucaradas que dominavam as tabelas. Com mais de seis minutos de duração (o dobro do permitido pelas rádios na altura), a faixa abre de forma triunfal com um golpe de tarola que o crítico Bruce Springsteen descreveu como "a abertura da porta para a mente de uma geração". A interpretação vocal cuspida e visceral de Dylan transformou o estúdio num campo de batalha artístico.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Louis Armstrong — 'What a Wonderful World' (1967)</h3>
+      <p>Lançada num dos períodos mais conturbados do século XX — marcado pelo auge da Guerra do Vietname e pelos violentos confrontos dos direitos civis nos EUA —, esta canção foi desenhada como um bálsamo de otimismo para a humanidade. A voz grave, rouca e profundamente reconfortante de Louis Armstrong, flutuando sobre um arranjo sereno de violinos e sopros, descreve as belezas simples da natureza quotidiana e dos afetos humanos. É uma obra de arte de uma pureza emocional avassaladora, que recorda à humanidade o valor sagrado da vida, mantendo uma relevância espiritual intemporal.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>David Bowie — 'Heroes' (1977)</h3>
+      <p>Gravada nos estúdios Hansa, a escassos metros do Muro de Berlim durante a Guerra Fria, 'Heroes' é uma celebração triunfal do amor como ato de resistência política e humana. A parede de som criada por Brian Eno nos sintetizadores e o feedback de guitarra hipnótico de Robert Fripp servem de base para uma das performances vocais mais teatrais e desesperadas da carreira de David Bowie. A letra narra a história de dois amantes que se encontram sob a sombra das torres de vigia armadas. A canção tornou-se um símbolo de liberdade, tendo um papel cultural marcante na eventual queda do próprio muro anos mais tarde.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Bob Marley — 'No Woman, No Cry' (1974)</h3>
+      <p>Mais do que uma canção de Reggae, este tema é uma crónica social tocante sobre a sobrevivência, a solidariedade e a esperança nos guetos de Trenchtown, na Jamaica. Gravada na sua versão ao vivo mais famosa em Londres (1975), a música assenta num ritmo lento de órgão e guitarra que embala uma mensagem de conforto e resiliência ("não chores, tudo vai ficar bem"). Bob Marley utilizou a sua música como uma força de união espiritual e política global, e 'No Woman, No Cry' permanece como o seu testamento mais terno, provando que as maiores dores da pobreza podem ser transformadas em beleza comunitária universal.</p>
+    </div>
+  `
+},
+{
+  id: 16,
+  category: "gaming",
+  title: "Top 10 Jogos Mais Vendidos de Sempre na História",
+  desc: "Dos blocos pixelizados à simulação ultra-realista. Conhece os colossos da indústria dos videojogos que quebraram recordes e conquistaram centenas de milhões de jogadores.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Minecraft — 300+ Milhões de Unidades</h3>
+      <p>O maior fenómeno da história dos videojogos. Criado pelo programador sueco Markus "Notch" Persson e posteriormente adquirido pela Microsoft, Minecraft quebrou todas as barreiras geracionais e culturais. O segredo do seu sucesso reside na simplicidade desarmante e na liberdade absoluta: um mundo infinito composto por blocos onde os jogadores podem minerar, sobreviver e construir qualquer coisa que a imaginação permita. Utilizado tanto como uma ferramenta educativa em escolas como um laboratório de arquitetura virtual, o jogo continua a vender milhões de cópias anualmente em computadores, consolas e telemóveis, cimentando um legado inalcançável.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Grand Theft Auto V (GTA 5) — 200+ Milhões de Unidades</h3>
+      <p>Lançado originalmente em 2013 pela Rockstar Games, GTA V transcendeu o estatuto de mero videojogo para se tornar no produto de entretenimento mais lucrativo de todos os tempos. Através de uma narrativa satírica brilhante baseada em três criminosos na cidade de Los Santos, o jogo elevou a fasquia dos mundos abertos. No entanto, a sua impressionante longevidade deve-se ao 'GTA Online', uma vertente multijogador em constante atualização que prendeu os jogadores ao longo de três gerações de consolas consecutivas (PS3/Xbox 360, PS4/Xbox One e PS5/Xbox Series), mantendo-se no topo das tabelas de vendas mais de uma década após o lançamento.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Tetris (Versão EA Mobile) — 100+ Milhões de Unidades</h3>
+      <p>Embora o Tetris original criado pelo soviético Alexey Pajitnov em 1984 tenha mudado a história da indústria (vendendo dezenas de milhões de cópias no místico Game Boy), foi a versão paga desenvolvida pela EA Mobile para os primeiros telemóveis e smartphones que alcançou a marca histórica de 100 milhões de downloads pagos. O jogo de quebra-cabeças baseado no encaixe geométrico de 'Tetraminos' provou que mecânicas de jogo perfeitas e viciantes são intemporais, servindo de porta de entrada no mundo do gaming para milhões de utilizadores casuais por todo o planeta.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Wii Sports — 82,9 Milhões de Unidades</h3>
+      <p>Wii Sports alcançou números astronómicos por ter sido incluído diretamente na caixa da consola Nintendo Wii na maior parte dos mercados mundiais em 2006. O jogo foi o grande embaixador da revolução dos controlos por movimentos (Wii Remote), permitindo que famílias inteiras — desde crianças a avós — jogassem bowling, ténis, boxe ou golfe na sala de estar. Ao democratizar o acesso aos videojogos e remover a barreira dos comandos complexos cheios de botões, transformou a Nintendo Wii num sucesso de massas e tornou-se, por arrasto, no jogo exclusivo de uma só consola mais vendido de sempre.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>PUBG: Battlegrounds — 75+ Milhões de Unidades</h3>
+      <p>Antes de se converter ao modelo gratuito (Free-to-Play), o jogo PlayerUnknown's Battlegrounds operou uma das maiores revoluções competitivas da indústria ao vender mais de 75 milhões de cópias pagas no PC e consolas. PUBG foi o grande pai e dinamizador do género 'Battle Royale': uma mecânica tensa e viciante onde 100 jogadores saltam de paraquedas para uma ilha gigante, procuram armas e recursos, e lutam até restar apenas um sobrevivente enquanto o mapa encolhe. O seu sucesso pavimentou o caminho para o aparecimento de gigantes como Fortnite e Call of Duty: Warzone.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Mario Kart 8 / Deluxe — 71+ Milhões de Unidades</h3>
+      <p>Um dos maiores triunfos de rentabilidade da Nintendo. Lançado originalmente para a malograda Wii U em 2014, o jogo ganhou uma segunda vida com a versão 'Deluxe' no Nintendo Switch, onde se transformou num rolo compressor comercial. Combinando um design de pistas brilhante com mecânicas de gravidade zero, gráficos vibrantes e uma jogabilidade perfeita para festas locais ou corridas online, o jogo é um fenómeno de anexação: quase metade das pessoas que compram uma Nintendo Switch compram também uma cópia de Mario Kart 8, garantindo vendas consistentes trimestre após trimestre.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Red Dead Redemption 2 — 65+ Milhões de Unidades</h3>
+      <p>Mais uma obra-prima da Rockstar Games a figurar na lista dos titãs. Este jogo de ação do Velho Oeste funciona como uma prequela do título original e é amplamente considerado um dos maiores pináculos técnicos da história da indústria. A narrativa profunda e emocionante de Arthur Morgan é acompanhada por um mundo aberto vivo dotado de um nível de detalhe quase doentio na física, no comportamento dos animais e na meteorologia. O tremendo sucesso crítico e o passa-palavra sobre a beleza cinematográfica do jogo garantiram que ultrapassasse a fasquia das 60 milhões de cópias, um feito raro para um jogo de ritmo mais lento e maduro.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Super Mario Bros. — 48 Milhões de Unidades</h3>
+      <p>O clássico imortal de 1985 desenhado pelo lendário Shigeru Miyamoto para a NES (Nintendo Entertainment System). Super Mario Bros. não é apenas um sucesso de vendas; ele foi o grande salvador da indústria dos videojogos após o famoso "Crash de 1983" que quase faliu o mercado americano. Ao introduzir uma jogabilidade de plataformas precisa, mundos coloridos divididos por níveis e segredos escondidos em canos, o jogo definiu as regras do design de jogos modernos. A grande maioria das suas vendas veio da inclusão do cartucho na caixa da consola original, espalhando o canalizador mais famoso do mundo por todos os cantos do planeta.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Overwatch — 50 Milhões de Unidades</h3>
+      <p>Lançado pela Blizzard Entertainment em 2016, Overwatch conquistou instantaneamente o mundo do gaming ao fundir o género de tiros na primeira pessoa com mecânicas de "Hero Shooter" inspiradas nos MOBA. O jogo colocava equipas de seis jogadores a cooperar utilizando personagens carismáticas e cheias de personalidade, cada uma dotada de habilidades e poderes inteiramente únicos. Galardoado com o prémio de Jogo do Ano (GOTY), o título vendeu 50 milhões de cópias pagas antes de a Blizzard transitar a franquia para o modelo gratuito com o lançamento de Overwatch 2, fechando um ciclo comercial brilhante.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Human: Fall Flat — 50 Milhões de Unidades</h3>
+      <p>A maior surpresa independente deste ranking mundial. Desenvolvido inicialmente por uma única pessoa (Tomas Sakalauskas), Human: Fall Flat é um jogo de quebra-cabeças baseado na física onde os jogadores controlam uma personagem moldável e amorfa que se move de forma desajeitada. O grande motor de vendas do jogo foi o YouTube e o streaming: a natureza caótica, hilariante e imprevisível dos controlos ao jogar em modo cooperativo com amigos gerou milhares de vídeos virais, arrastando uma massa gigante de jogadores casuais no PC, consolas e plataformas móveis, fechando o Top 10 com chave de ouro.</p>
+    </div>
+  `
+},
+{
+  id: 17,
+  category: "futebol",
+  title: "Top 10 Melhores Guarda-Redes da Atualidade no Futebol Mundial",
+  desc: "Muito além das defesas impossíveis. Conhece os guardiões modernos que dominam as áreas, controlam os ritmos de jogo com os pés e decidem campeonatos.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Thibaut Courtois (Real Madrid / Bélgica)</h3>
+      <p>O topo absoluto da hierarquia mundial dos guarda-redes. Com uns impressionantes dois metros de altura, Thibaut Courtois desafia as leis da física com uma agilidade lateral e reflexos à queima-roupa que parecem impossíveis para a sua envergadura. O gigante belga é o protótipo do guardião decisivo: cresce nos momentos de maior pressão e transforma-se numa muralha intransponível nas fases a eliminar da Champions League. A sua capacidade de fechar os ângulos no um-contra-um e o domínio absoluto do jogo aéreo dão à linha defensiva do Real Madrid uma sensação de segurança inigualável no futebol moderno.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Alisson Becker (Liverpool / Brasil)</h3>
+      <p>Alisson Becker é a definição de elegância e frieza sob os postes. Ao contrário de guardiões que apostam em voos acrobáticos para as fotografias, o brasileiro destaca-se por um posicionamento tão perfeito que faz as defesas mais difíceis parecerem fáceis. Exímio nas saídas de entre os postes e no abafamento de ângulos em situações de contra-ataque isolado, Alisson é também um elemento fulcral na construção ofensiva do Liverpool. A sua precisão no passe longo e a capacidade de ler o jogo sob pressão fazem dele o guarda-redes mais completo da atualidade no futebol inglês.</p>
+    </div>
+
+    <div class=".item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Marc-André ter Stegen (Barcelona / Alemanha)</h3>
+      <p>Um autêntico "guarda-redes líbero". Ter Stegen possui um jogo de pés tão evoluído que poderia facilmente alinhar como médio-centro em muitas equipas da elite europeia. O internacional alemão é o primeiro criador de jogo do Barcelona, quebrando linhas de pressão adversárias com passes milimétricos de curta e longa distância. Debaixo da barra, recuperou a sua melhor versão física e mental, demonstrando uma elasticidade felina e uma consistência mecânica que foram vitais para devolver os títulos domésticos ao clube catalão nos últimos anos.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Emiliano Martínez (Aston Villa / Argentina)</h3>
+      <p>"Dibu" Martínez é o guarda-redes com maior impacto psicológico do planeta. Campeão do mundo e herói absoluto da seleção argentina, o guardião do Aston Villa combina uma forte presença física com uma mentalidade de ferro. Martínez é um especialista em crescer nos momentos limite — como provam as suas exibições lendárias em desempates por grandes penalidades — e utiliza o "trash talk" e a guerra psicológica para desestabilizar os avançados rivais. Para lá do espetáculo mental, é extremamente seguro nas bolas paradas e possui reflexos puros de elite.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Mike Maignan (AC Milan / França)</h3>
+      <p>O herdeiro legítimo da baliza da seleção francesa. Mike Maignan destaca-se por uma presença atlética imponente e uma explosão elástica fora do comum. Conhecido pela alcunha "Magic Mike", o guarda-redes do AC Milan tem o comando absoluto da sua grande área, organizando a defesa com liderança vocal e assertividade. Maignan é incrivelmente rápido a sair da linha de golo para intercetar passes em profundidade e possui uma qualidade técnica no passe longo que se traduz, frequentemente, em assistências diretas para os avançados da sua equipa.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Ederson (Manchester City / Brasil)</h3>
+      <p>Ninguém revolucionou tanto o conceito moderno de distribuição a partir da baliza como Ederson. Sob a batuta de Pep Guardiola, o brasileiro transformou-se numa peça tática indispensável do Manchester City. O seu passe longo e tenso, em trajetória reta, consegue isolar avançados a 70 metros de distância, destruindo blocos defensivos em segundos. Embora seja menos testado ao longo dos 90 minutos devido ao domínio territorial da sua equipa, Ederson mantém uma concentração de aço para intervir de forma cirúrgica e corajosa sempre que é chamado a criar uma mancha defensiva.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Gianluigi Donnarumma (PSG / Itália)</h3>
+      <p>Apesar de ser uma presença constante na elite há vários anos, Donnarumma continua a ser um dos guardiões com maior margem de progressão dado o seu perfil físico. Com uma envergadura massiva, o italiano preenche a baliza do PSG como poucos, sendo quase impossível de bater em remates de meia-distância ou penalties. O seu ponto forte é a agilidade pura na linha de golo, onde consegue efetuar duplas defesas consecutivas com uma velocidade de reação assustadora para um atleta do seu tamanho.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Diogo Costa (FC Porto / Portugal)</h3>
+      <p>O expoente máximo da nova geração de guarda-redes europeus. Diogo Costa fixou-se como o titular indiscutível de Portugal graças a uma maturidade precoce e a uma leitura de jogo superlativa. É um guarda-redes moderno que se sente perfeitamente confortável a jogar adiantado, funcionando como um líbero nas costas da defesa. Ganhou fama mundial ao quebrar recordes de penaltis defendidos na Champions League, aliando essa frieza nas grandes penalidades a uma excelente capacidade de passe e saídas corajosas aos cruzamentos.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Jan Oblak (Atlético de Madrid / Eslovénia)</h3>
+      <p>Um monumento à consistência defensiva. Jan Oblak pode não ser o guarda-redes mais vistoso com os pés, mas continua a ser uma referência mundial na arte pura de defender a baliza. Sob o sistema rigoroso de Diego Simeone, o esloveno refinou uma técnica de encaixe perfeita: raramente dá ressaltos para a frente, "cola" a bola nas mãos em remates violentos e exibe um posicionamento geométrico impecável. É a segurança em forma de guarda-redes, acumulando exibições milagrosas ano após ano na liga espanhola.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Yann Sommer (Inter de Milão / Suíça)</h3>
+      <p>Sommer prova que o tamanho não é tudo na baliza. Compensando a menor estatura com uma impulsão vertical estrondosa e uma agilidade de nível felino, o suíço foi o garante da solidez defensiva que levou o Inter de Milão ao topo do futebol italiano. A sua extraordinária leitura das trajetórias de remate e a rapidez na execução do jogo de pés fazem dele um pesadelo para os avançados nas situações de um-contra-um. Um líder silencioso que preenche a lista dos dez melhores com total mérito e fiabilidade.</p>
+    </div>
+  `
+},
+{
+  id: 18,
+  category: "carros",
+  title: "Top 10 Jipes Todo-o-Terreno Mais Resistentes Construídos",
+  desc: "Máquinas indestrutíveis de puro metal. Descobre os veículos 4x4 lendários desenhados para sobreviver aos climas mais extremos e terrenos impiedosos da Terra.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Toyota Land Cruiser (Série 70)</h3>
+      <p>O rei incontestável da durabilidade global. Lançado originalmente em 1984 e ainda produzido pela Toyota para mercados específicos devido à sua procura maciça, o Land Cruiser Série 70 é a espinha dorsal de missões humanitárias da ONU, explorações mineiras na Austrália e operações militares em desertos africanos. O seu segredo reside numa simplicidade mecânica extrema: chassis de longarinas massivo, eixos rígidos ultra-reforçados e motores atmosféricos a gasóleo que parecem imunes ao desgaste. É um veículo desenhado para durar gerações em locais onde uma avaria eletrónica significa uma sentença de morte.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Mercedes-Benz Classe G (W461 / Wolf)</h3>
+      <p>Muito antes de se tornar um símbolo de estatuto ostentoso e luxo nas avenidas de Hollywood, o "G-Wagen" nasceu em 1979 como um veículo militar purista e espartano. A série W461 (e a sua versão militar alemã "Wolf") representa o pináculo da robustez europeia. Montado à mão na Áustria, apresenta três diferenciais mecânicos de bloqueio total de série e chapas de aço de espessura industrial. A sua qualidade de construção é tão doentia que as forças armadas de dezenas de países continuam a utilizá-lo como veículo de primeira linha para terrenos onde jipes modernos simplesmente se desintegrariam.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Jeep Wrangler Rubicon (Geração TJ / JK)</h3>
+      <p>O herdeiro direto do místico Willys da Segunda Guerra Mundial. Embora o Wrangler tenha evoluído em conforto, as gerações com os motores de seis cilindros em linha (especialmente o indestrutível bloco 4.0L AMC) e eixos Dana 44 são autênticos tanques de guerra americanos. A versão Rubicon elevou o patamar ao introduzir bloqueios de diferencial dianteiro e traseiro de fábrica e uma caixa de transferência com rácio de redução extremo para subida de rochas ("rock crawling"). É uma ferramenta de precisão em todo-o-terreno agressivo, capaz de levar pancadas violentas em trilhos de pedra e continuar a andar.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Land Rover Defender (Clássico - 200Tdi/300Tdi)</h3>
+      <p>O jipe que desbravou o Império Britânico e os terrenos mais selvagens de África. O Defender clássico (especialmente os modelos produzidos entre as décadas de 80 e 90 com os motores mecânicos 200Tdi e 300Tdi) destaca-se pela sua carroçaria em alumínio leve e resistente à corrosão sobre um chassis de aço colossal. Sem qualquer tipo de componente eletrónico complexo, este veículo foi desenhado para ser reparado no meio da selva com ferramentas básicas e um martelo. É uma lenda do todo-o-terreno cuja capacidade de articulação de eixos continua a envergonhar a maioria dos SUVs modernos.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Nissan Patrol (GQ / Y60)</h3>
+      <p>Se há um veículo capaz de fazer tremer a reputação de indestrutibilidade da Toyota, é o Nissan Patrol Y60 lançado no final dos anos 80. Famoso pelos seus eixos rígidos massivos — considerados por preparadores de todo-o-terreno extremo como os mais fortes alguma vez instalados num veículo ligeiro —, este jipe introduziu a suspensão por molas helicoidais que combinava uma robustez mecânica absurda com uma articulação impressionante em cruzamentos de eixos. Os seus motores de seis cilindros (especialmente o lendário TD42) são autênticas lendas de fiabilidade mecânica e térmica pesada.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Mitsubishi Pajero (Segunda Geração / V20)</h3>
+      <p>O Pajero da década de 90 não conquistou o recorde absoluto de 12 vitórias no temível Rally Dakar por acaso. A sua resistência foi forjada nas dunas mais violentas de África. Este modelo introduziu o revolucionário sistema de tração "Super Select", que permitia andar em tração integral permanente em asfalto seco e bloquear o diferencial central em pisos escorregadios. Com uma qualidade de montagem japonesa irrepreensível e uma mecânica diesel extremamente fiável, o Pajero provou que era possível ter um jipe confortável para o dia a dia capaz de cruzar desertos inteiros sem quebrar uma única soldadura.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Suzuki Samurai / Jimny (Eixos Rígidos)</h3>
+      <p>A prova viva de que o tamanho não dita a força. O Suzuki Samurai é uma lenda miniatura do todo-o-terreno que baseia a sua resistência numa matemática simples: peso pluma. Sendo incrivelmente leve, o stress mecânico exercido sobre os seus eixos rígidos e transmissão durante o fora de estrada é quase nulo, permitindo-lhe passar por cima de lama e areia movediça onde os jipes pesados se enterram. Com uma mecânica simples a gasolina herdada de blocos utilitários robustos, o Samurai resiste a capotamentos, abusos em rotação alta e maus tratos mecânicos como um verdadeiro titã de bolso.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Hummer H1 (Civilian Humvee)</h3>
+      <p>Desenvolvido pela AM General para as Forças Armadas dos Estados Unidos, o Hummer H1 é uma besta de escala industrial adaptada às ruas. O seu chassis é ridiculamente largo para garantir estabilidade em inclinações laterais absurdas, mas o seu grande trunfo técnico são os eixos portais: os diferenciais estão montados acima das rodas, enviando a força através de engrenagens nas extremidades. Isto dá-lhe uma altura livre ao solo descomunal e protege os órgãos vitais de pancadas contra rochas. Capaz de vadear rios profundos e esmagar obstáculos, o H1 é pura força bruta militar.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Toyota Hilux (Gerações de Eixo Rígido Frontal - Pré-1997)</h3>
+      <p>Embora seja tecnicamente uma pick-up de cabine dupla, a Hilux partilha a plataforma de jipes como o 4Runner e merece lugar cativo em qualquer lista de resistência extrema. Ficou mundialmente famosa no programa *Top Gear*, onde um modelo resistiu a ser afogado no mar, esmagado por uma bola de demolição, incendiado e colocado no topo de um prédio explodido — e o motor continuou a trabalhar sem peças de substituição. As versões antigas com eixos rígidos à frente e atrás e o motor diesel da série L são o mais próximo que a humanidade chegou de criar uma máquina eterna móvel.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Lada Niva</h3>
+      <p>Criado na União Soviética em 1977 para servir os agricultores e médicos das regiões mais remotas e geladas da Sibéria, o Lada Niva é um milagre do minimalismo industrial. Foi o pioneiro mundial ao misturar uma carroçaria monobloco leve com um sistema de tração integral permanente e caixa de redutoras mecânica. O Niva desdenha o conforto e os acabamentos modernos, mas compensa com uma capacidade de operar a temperaturas de 40 graus negativos, digerir combustíveis de qualidade miserável e continuar a avançar por caminhos de lama intransitáveis onde o único limite é a coragem do condutor.</p>
+    </div>
+  `
+},
+{
+  id: 19,
+  category: "futebol",
+  title: "Top 10 Maiores Rivalidades que Param o Mundo do Desporto",
+  desc: "Muito mais do que simples jogos. Analisamos os confrontos históricos carregados de política, religião e paixão extrema que dividem nações inteiras.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Boca Juniors vs. River Plate (Argentina) — O Superclásico</h3>
+      <p>A rivalidade futebolística mais intensa e visceral do planeta. Dividindo a cidade de Buenos Aires, o confronto opõe o Boca Juniors (historicamente associado às classes operárias e imigrantes do bairro de La Boca) ao River Plate (conhecido como "Los Millonários", ligado às elites da zona norte). Quando estes dois colossos se enfrentam nos míticos estádios da Bombonera ou do Monumental de Núñez, a atmosfera transcende o desporto: o chão treme, o ar enche-se de fumo e papelinhos, e a cidade inteira paralisa num frenesim de paixão, ódio desportivos e orgulho cultural.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Real Madrid vs. FC Barcelona (Espanha) — El Clásico</h3>
+      <p>O maior espetáculo de clubes do planeta em termos de audiência televisiva global. Este duelo carrega um profundo peso político e histórico, colocando frente a frente o Real Madrid (visto tradicionalmente como o representante do centralismo espanhol e da realeza) e o FC Barcelona (o embaixador do orgulho, identidade e separatismo da Catalunha). Durante anos, esta rivalidade atingiu o seu pináculo com o duelo direto entre Cristiano Ronaldo e Lionel Messi, transformando cada jogo numa batalha de proporções mitológicas acompanhada por centenas de milhões de pessoas em todos os continentes.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Celtic vs. Rangers (Escócia) — O Old Firm</h3>
+      <p>Um confronto escocês onde o futebol é apenas o palco para uma divisão religiosa, social e política secular. O Celtic representa a comunidade católica, de forte matriz republicana e raízes na imigração irlandesa. O Rangers, por outro lado, é o baluarte da comunidade protestante, defensora do unionismo britânico e da Coroa. O ambiente em Glasgow nos dias de jogo é de uma tensão cortante, onde cânticos históricos e símbolos políticos se misturam nas bancadas, tornando o "Old Firm" uma das rivalidades mais antigas, complexas e sectárias da história do desporto mundial.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Índia vs. Paquistão (Cárcuo - Críquete)</h3>
+      <p>Quando estas duas potências nucleares se enfrentam no críquete, não é apenas um estádio que para: são mais de 1,5 mil milhões de pessoas que contêm a respiração. Fruto de uma separação geopolítica sangrenta em 1947 e de múltiplos conflitos militares subsequentes, os jogos entre a Índia e o Paquistão carregam um nacionalismo avassalador. As vitórias são celebradas como feriados nacionais espontâneos e as derrotas são tratadas como autênticas tragédias de Estado, tornando este confronto o mais assistido e de maior pressão geopolítica em todo o universo desportivo.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Roger Federer vs. Rafael Nadal (Ténis)</h3>
+      <p>A maior, mais respeitosa e esteticamente perfeita rivalidade da história do ténis e do desporto individual. Este duelo dividiu o mundo entre a elegância clássica, fluida e poética do ténis de Roger Federer e a força física hercúlea, resiliência mental e intensidade avassaladora de Rafael Nadal. Ao longo de dezenas de finais de Grand Slam — incluindo a mítica final de Wimbledon em 2008, considerada por muitos o melhor jogo de ténis de sempre —, os dois atletas elevaram o desporto a um patamar artístico superior, provando que a rivalidade extrema pode coexistir com uma amizade e cavalheirismo exemplares.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Lazio vs. AS Roma (Itália) — Il Derby della Capitale</h3>
+      <p>O derby mais implacável e violento do futebol italiano. A AS Roma nasceu da fusão de vários clubes da cidade para combater o domínio das equipas do norte, mantendo o seu coração nos bairros populares e históricos do centro de Roma. A Lazio, fundada anteriormente na zona nobre e rural, ostenta a águia imperial e as cores da bandeira grega. A disputa pela supremacia da "Cidade Eterna" transforma o Stadio Olimpico num caldeirão romano de coreografias monumentais (tolis) e faixas provocatórias, num confronto marcado por uma animosidade feroz que se estende por 365 dias por ano.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Fenerbahçe vs. Galatasaray (Turquia) — O Derby Intercontinental</h3>
+      <p>Uma rivalidade tão única que se estende por dois continentes diferentes na mesma cidade: Istambul. O Galatasaray, sediado no lado europeu, foi fundado por estudantes de uma escola secundária de prestígio, historicamente associado às elites intelectuais. O Fenerbahçe, situado no lado asiático da cidade, nasceu como o clube das classes trabalhadoras. Separados pelo Estreito de Bósforo, os dois clubes disputam um derby conhecido mundialmente pelo ambiente hostil, pirotecnia ensurdecedora nas bancadas e uma agressividade competitiva que incendeia a Turquia.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Muhammad Ali vs. Joe Frazier (Boxe)</h3>
+      <p>A trilogia de combates que definiu a era de ouro dos pesos pesados e chocou a sociedade americana na década de 70. Não se tratava apenas de desporto: Muhammad Ali personificava o movimento dos direitos civis, a rebeldia política e a oposição à Guerra do Vietname, enquanto Joe Frazier foi empurrado pela narrativa mediática como o representante do "establishment" e da América conservadora. O culminar da rivalidade deu-se no lendário combate "Thrilla in Manila" em 1975, uma batalha brutal e desumana que levou ambos os pugilistas ao limite absoluto da resistência física.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Red Sox vs. Yankees (Espanha - Basebol)</h3>
+      <p>A maior rivalidade do desporto americano. Boston Red Sox e New York Yankees alimentam uma disputa centenária que começou em 1919, quando Boston vendeu o lendário jogador Babe Ruth aos rivais de Nova Iorque, espoletando a famosa "Maldição do Bambino" (que deixou Boston 86 anos sem vencer o campeonato). Este confronto opõe a identidade operária e orgulhosa de Boston ao poder financeiro e imperial de Nova Iorque, gerando jogos de uma intensidade dramática onde a tradição familiar e o ódio desportivo regional se transmitem de geração em geração.</p>
+    </div>
+
+<div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Los Angeles Lakers vs. Boston Celtics (NBA)</h3>
+      <p>A rivalidade que salvou e definiu a NBA moderna na década de 1980. Representando não apenas duas equipas, mas o choque cultural entre o glamour de Hollywood e a tradição operária de Boston, os confrontos liderados por Magic Johnson e Larry Bird transformaram o basquetebol num fenómeno global de massas.</p>
+    </div>
+  `
+}, // <- Este fecha corretamente o Artigo 19
+{
+  id: 20,
+  category: "carros",
+  title: "Top 10 Carros Populares Mais Vendidos no Mercado Nacional",
+  desc: "Os verdadeiros campeões das estradas portuguesas. Descobre os automóveis utilitários e citadinos mais comercializados de sempre em Portugal.",
+  content: `
+    <div class="item-block">
+      <div class="item-rank">Posição #01</div>
+      <h3>Renault Clio</h3>
+      <p>O rei incontestável do mercado automóvel em Portugal. Desde o seu lançamento nos anos 90 para substituir o mítico Renault 5, o Clio estabeleceu um monopólio prático nas tabelas de vendas nacionais, sagrando-se o carro mais vendido no país durante dezenas de anos consecutivos. O modelo conquistou o público português pela sua excelente relação qualidade-preço, baixos custos de manutenção e motores diesel 'dCi' (e mais recentemente as motorizações híbridas E-Tech e a GPL) que se tornaram lendários pelos consumos recordistas, sendo a escolha número um tanto de famílias como de frotas de empresas.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #02</div>
+      <h3>Peugeot 208 / 206</h3>
+      <p>A linhagem de utilitários da Peugeot tem uma história de amor profunda com as estradas portuguesas. O fenómeno começou a ganhar contornos massivos com o icónico Peugeot 206 no final dos anos 90, um carro que quebrou recordes de vendas pelo seu design jovem e vanguardista. A marca do leão soube manter a receita de sucesso com o 207, o 208 de primeira geração e, de forma avassaladora, com o atual 208. Com linhas felinas agressivas, o conceito de interior i-Cockpit e uma forte aposta nas motorizações elétricas (e-208) e mild-hybrid, o 208 discute taco a taco a liderança do mercado nacional.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #03</div>
+      <h3>Volkswagen Golf</h3>
+      <p>Embora pertença ao segmento C (familiar compacto), o Volkswagen Golf ganhou o estatuto de carro popular em Portugal devido à sua extraordinária presença no mercado de usados e novos ao longo de oito gerações. O Golf tornou-se a aspiração da classe média portuguesa, sendo sinónimo de robustez alemã, qualidade de construção referencial e uma desvalorização de mercado incrivelmente baixa. As motorizações TDI (especialmente o indestrutível 1.9 TDI e o eficiente 2.0 TDI) moveram o país de norte a sul, fixando o carro como um dos maiores ícones de fiabilidade no asfalto nacional.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #04</div>
+      <h3>Dacia Sandero</h3>
+      <p>O grande fenómeno do pragmatismo automóvel moderno. A Dacia (marca pertencente ao Grupo Renault) operou uma autêntica revolução no mercado nacional ao oferecer um produto focado estritamente no essencial. O Sandero tornou-se rapidamente o carro favorito dos clientes particulares em Portugal. Ao partilhar plataformas e mecânicas amplamente testadas da Renault, a um preço imbatível, o modelo disparou nas tabelas de vendas. A variante 'Stepway', com o seu visual aventureiro estilo crossover, e as motorizações Bi-Fuel (GPL) cimentaram o Sandero como uma escolha inteligente em termos de poupança.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #05</div>
+      <h3>Opel Corsa</h3>
+      <p>O Corsa faz parte da mobília das garagens portuguesas há mais de quarenta anos. Desde as gerações quadradas A e B, que serviram de primeiro carro para gerações de condutores nacionais, até às modernas plataformas partilhadas com o grupo Stellantis, o Opel Corsa sempre foi um pilar de robustez e acessibilidade. Conhecido historicamente pelos seus motores de guerra Isuzu (nas variantes diesel antigas) e agora focado em blocos eficientes a gasolina e propostas 100% elétricas (Corsa Electric), o modelo alemão continua a ser uma presença massiva e ultra-fiável nas cidades portuguesas.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #06</div>
+      <h3>Seat Ibiza</h3>
+      <p>O utilitário espanhol com alma alemã foi, durante anos, a bandeira da jovialidade em Portugal. O Ibiza (especialmente as gerações 6K e 6L) tornou-se um autêntico objeto de culto entre os jovens condutores portugueses na década de 2000, impulsionado pelo sucesso estrondoso das motorizações TDI. Aliando o design latino e desportivo à fiabilidade mecânica do Grupo Volkswagen, o Ibiza conquistou uma quota de mercado gigante em Portugal, mantendo-se até hoje como uma proposta sólida, ágil e muito querida no mercado de veículos novos e de ocasião.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #07</div>
+      <h3>Fiat Punto</h3>
+      <p>Nenhuma lista de carros populares em Portugal estaria completa sem o Fiat Punto. Lançado in 1993 para substituir o Uno, o Punto foi um sucesso comercial imediato devido ao seu espaço interior surpreendente para o segmento e design italiano fluido. A segunda geração e o posterior Grande Punto continuaram a inundar as estradas nacionais, servindo como o carro de eleição para escolas de condução, estudantes e frotas comerciais (nas versões Van de dois lugares). Embora tenha saído de produção, continua a ser um dos carros mais visíveis e fáceis de reparar em Portugal.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #08</div>
+      <h3>Toyota Yaris</h3>
+      <p>O Yaris conquistou o exigente consumidor português através de uma palavra-chave: indestrutibilidade. A reputação de fiabilidade mecânica da Toyota fez do Yaris um sucesso de vendas instantâneo desde a sua primeira geração, famosa pela sua instrumentação digital central. No entanto, foi a introdução pioneira das motorizações "Full Hybrid" no segmento que transformou o Yaris num rolo compressor de vendas moderno nas cidades portuguesas. Capaz de realizar consumos urbanos na casa dos 3 litros por cada 100 km sem necessidade de cabos, tornou-se o queridinho do trânsito citadino.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #09</div>
+      <h3>Citroën C3</h3>
+      <p>O Citroën C3 apostou na irreverência visual, no conforto de rolamento e na economia para conquistar Portugal. Desde a sua primeira geração de formato arredondado (inspirada no mítico 2CV) até às variantes modernas com personalizações em dois tons e proteções laterais Airbump, o C3 sempre seguiu um caminho focado no bem-estar a bordo. Equipado com os económicos motores diesel HDi no passado e os eficientes blocs PureTech e propostas elétricas no presente, o C3 garante volumes de vendas muito expressivos, apoiado numa excelente rede de assistência nacional.</p>
+    </div>
+
+    <div class="item-block">
+      <div class="item-rank">Posição #10</div>
+      <h3>Ford Fiesta</h3>
+      <p>O Ford Fiesta fecha este ranking com honras de veterano. Ao longo de quase cinco décadas de história, o Fiesta foi um dos carros mais importantes do quotidiano português, elogiado de forma unânime pela imprensa e pelos condutores pela sua dinâmica de condução divertida e precisa, superior à maioria dos concorrentes diretos. Embora a Ford tenha encerrado a sua produção histórica para dar lugar à era dos SUVs, as centenas de milhares de unidades que ainda circulam em Portugal provam a robustez do seu chassis e a confiança que o mercado nacional depositou neste ícone das estradas.</p>
+    </div>
+  `
+} // <- Fecha o Artigo 20
+]; // <- Fecha oficialmente o array "articles"
+
+// ==========================================
+// CONTROLADOR DO PORTAL (Motor de Funcionalidades)
+// ==========================================
+
+// Função para renderizar os cartões na página principal
+function displayArticles(targetArticles) {
+  const listContainer = document.getElementById("articles-list");
+  listContainer.innerHTML = "";
+  
+  if (targetArticles.length === 0) {
+    listContainer.innerHTML = "<p style='color: var(--text-muted); text-align: center; padding: 20px;'>Nenhum ranking encontrado para a pesquisa.</p>";
+    return;
+  }
+
+  targetArticles.forEach(art => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.onclick = () => showArticle(art.id);
+    card.innerHTML = `
+      <div class="cat">${art.category}</div>
+      <div class="title">${art.title}</div>
+      <p>${art.desc}</p>
+    `;
+    listContainer.appendChild(card);
+  });
+}
+
+// Função de filtragem em tempo real (Barra de Pesquisa)
+function filterArticles() {
+  const query = document.getElementById("searchBar").value.toLowerCase();
+  const filtered = articles.filter(art => 
+    art.title.toLowerCase().includes(query) || 
+    art.desc.toLowerCase().includes(query) ||
+    art.category.toLowerCase().includes(query)
+  );
+  displayArticles(filtered);
+}
+
+// Função para abrir e ler um artigo específico
+function showArticle(id) {
+  const art = articles.find(a => a.id === id);
+  if (!art) return;
+
+  document.getElementById("home-view").style.display = "none";
+  const view = document.getElementById("article-view");
+  view.style.display = "block";
+
+  document.getElementById("art-cat").innerText = art.category;
+  document.getElementById("art-title").innerText = art.title;
+  document.getElementById("art-content").innerHTML = art.content;
+  window.scrollTo(0, 0);
+}
+
+// Função para voltar à listagem principal
+function showHome() {
+  document.getElementById("article-view").style.display = "none";
+  document.getElementById("home-view").style.display = "block";
+  document.getElementById("searchBar").value = "";
+  displayArticles(articles);
+  window.scrollTo(0, 0);
+}
+
+// Inicialização automática do Portal ao carregar a página
+displayArticles(articles);
+</script>
+</body>
+</html>
